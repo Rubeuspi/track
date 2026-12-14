@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>Curvv.ev · Live Trip</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{color-scheme:dark;--bg:#07111f;--card:#101d2d;--line:#26384d;--muted:#9aadc2;--white:#f5f8fc;--mint:#66dfc7;--amber:#ffd078}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.brand{font-size:12px;color:var(--muted)}.brand b{display:block;color:var(--white);font-size:16px}.clock{text-align:right;font-size:13px;font-weight:750}.clock small{display:block;color:var(--muted);font-size:10px;font-weight:500}
+main{max-width:1000px;margin:auto;padding:12px;display:grid;gap:10px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px;min-width:0}
+.label{color:var(--muted);font-size:11px;font-weight:650}.big{font-size:clamp(24px,6vw,38px);font-weight:850;letter-spacing:-1px;margin-top:4px;line-height:1.1}.small{color:var(--muted);font-size:11px;margin-top:5px;overflow-wrap:anywhere}
+#map{height:min(54vh,520px);min-height:290px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:#dce5ec}
+.controls{display:flex;gap:9px}.controls button{flex:1}
+button{border:0;border-radius:12px;padding:14px 12px;font-size:14px;font-weight:800;background:#20334a;color:var(--white);cursor:pointer}
+button.primary{background:var(--mint);color:#06221d}button:disabled{opacity:.55}
+.status{font-size:11px;color:var(--muted);text-align:center;min-height:16px;line-height:1.4}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+summary{font-size:12px;font-weight:750;cursor:pointer;color:var(--muted)}
+.edit{display:grid;gap:9px;margin-top:12px}.edit label{font-size:11px;color:var(--muted)}input,select{width:100%;padding:11px;background:#07111f;color:white;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hint{font-size:10px;line-height:1.5;color:var(--muted)}
+footer{text-align:center;padding:3px 14px 16px;font-size:10px;color:var(--muted)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#102036;color:#fff}
+@media(min-width:760px){main{padding:18px}.hero{grid-template-columns:1fr 1fr}.big{font-size:34px}#map{height:56vh}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">TATA CURVV.ev <b>Hyderabad → Payyanur</b></div>
+ <div class="clock"><span id="time">--:--</span><small id="date">IST</small></div>
+</header>
+<main>
+ <section class="hero">
+  <div class="info"><div class="label">NEXT CHARGING STOP</div><div class="big" id="nextEta">--:--</div><div class="small" id="nextName">Waiting for GPS</div></div>
+  <div class="info"><div class="label">ARRIVAL AT PAYYANUR</div><div class="big" id="destEta">--:--</div><div class="small" id="destDistance">Live estimate · waiting for GPS</div></div>
+ </section>
+ <div id="map" aria-label="Live journey map"></div>
+ <div class="controls"><button class="primary" id="gpsButton">▶ START LIVE GPS</button><button id="centerButton">◎ CENTER MAP</button></div>
+ <div class="status" id="status">GPS not started · Allow location permission when prompted</div>
+ <details>
+  <summary>Charging stop settings</summary>
+  <div class="edit">
+   <label for="stopChoice">Select charging stop</label><select id="stopChoice"></select>
+   <label for="stationName">Station name</label><input id="stationName" placeholder="Charging station name">
+   <label for="stationAddress">Search exact address</label><input id="stationAddress" placeholder="Station address or place name">
+   <div class="row"><button id="search">Find address</button><button id="pin">Pin on map</button></div>
+   <label for="coordinates">Latitude, longitude</label><input id="coordinates" placeholder="12.345678, 76.123456">
+   <button class="primary" id="save">SAVE STOP LOCATION</button>
+   <div class="hint">To set a pin: tap “Pin on map”, then tap the exact charger location. Settings are saved on this device.</div>
+  </div>
+ </details>
+</main>
+<footer>For passenger use only. Do not operate the phone while driving. ETA is a road-route estimate and does not include live traffic.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const origin={name:'Hyderabad',lat:17.3850,lon:78.4867},dest={name:'Payyanur',lat:12.1030,lon:75.2010};
+const base=[
+{id:'kurnool',name:'Charge&Go Kurnool',lat:15.8281,lon:78.0373},
+{id:'anan',name:'VOLTRAN Anantapur',lat:14.6819,lon:77.6006},
+{id:'dev',name:'Jio-bp pulse Airport Hub Devanahalli',lat:13.1986,lon:77.7066},
+{id:'mys',name:'Zeon Grand Mercure Mysuru',lat:12.3230,lon:76.6394}
+];
+let stops=(()=>{try{let s=JSON.parse(localStorage.getItem('curvvStopsSimple'));return Array.isArray(s)&&s.length?s:base}catch(e){return base}})();
+let pos=null,watch=null,userPin=null,routeLayer=null,pinMode=false,etaBusy=false,lastEta=0;
+const map=L.map('map',{zoomControl:false}).setView([15.2,77.2],6);
+L.control.zoom({position:'bottomright'}).addTo(map);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const pins=[];
+function icon(color){return L.divIcon({className:'',html:`<div style="width:15px;height:15px;border:3px solid white;border-radius:50%;background:${color};box-shadow:0 1px 5px #0008"></div>`,iconSize:[15,15],iconAnchor:[7,7]})}
+function drawPins(){pins.forEach(x=>map.removeLayer(x));pins.length=0;[origin,...stops,dest].forEach((p,i)=>{const m=L.marker([p.lat,p.lon],{icon:icon(i===0||i===stops.length+1?'#66dfc7':'#ffd078')}).addTo(map);m.bindPopup(p.name);pins.push(m)});if(!routeLayer)map.fitBounds(L.latLngBounds([origin,...stops,dest].map(p=>[p.lat,p.lon])).pad(.12))}
+async function drawRoute(){try{const pts=[origin,...stops,dest],c=pts.map(p=>`${p.lon},${p.lat}`).join(';');const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${c}?overview=full&geometries=geojson`);const j=await r.json();if(j.code!=='Ok')throw 0;if(routeLayer)map.removeLayer(routeLayer);routeLayer=L.geoJSON(j.routes[0].geometry,{style:{color:'#159b8c',weight:5,opacity:.9}}).addTo(map);map.fitBounds(routeLayer.getBounds().pad(.1))}catch(e){$('status').textContent='Map loaded; route line unavailable. Check internet.'}}
+function fillEditor(){const s=$('stopChoice');s.innerHTML='';stops.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;s.appendChild(o)});loadSelected()}
+function loadSelected(){const s=stops.find(x=>x.id===$('stopChoice').value)||stops[0];if(!s)return;$('stationName').value=s.name;$('coordinates').value=`${s.lat.toFixed(6)}, ${s.lon.toFixed(6)}`;$('stationAddress').value=''}
+$('stopChoice').onchange=loadSelected;
+$('save').onclick=()=>{const s=stops.find(x=>x.id===$('stopChoice').value),v=$('coordinates').value.split(',').map(Number);if(!s||v.length!==2||!v.every(Number.isFinite)||Math.abs(v[0])>90||Math.abs(v[1])>180){$('status').textContent='Enter valid coordinates (latitude, longitude).';return}s.lat=v[0];s.lon=v[1];s.name=$('stationName').value.trim()||s.name;localStorage.setItem('curvvStopsSimple',JSON.stringify(stops));fillEditor();drawPins();drawRoute();$('status').textContent='Charging stop saved.'};
+$('search').onclick=async()=>{const q=$('stationAddress').value.trim();if(!q){$('status').textContent='Enter an address first.';return} $('status').textContent='Searching address…';try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`),a=await r.json();if(!a.length)throw Error('Address not found');$('coordinates').value=`${Number(a[0].lat).toFixed(6)}, ${Number(a[0].lon).toFixed(6)}`;map.setView([a[0].lat,a[0].lon],16);$('status').textContent='Check the location, then save.'}catch(e){$('status').textContent=e.message}};
+$('pin').onclick=()=>{pinMode=true;$('status').textContent='Tap the map at the exact charging location.';map.getContainer().style.cursor='crosshair'};
+map.on('click',e=>{if(!pinMode)return;pinMode=false;map.getContainer().style.cursor='';$('coordinates').value=`${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;$('status').textContent='Map pin selected. Save the stop.'});
+function timeString(d){return new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}).format(d)}
+function tick(){$('time').textContent=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}).format(new Date());$('date').textContent=new Intl.DateTimeFormat('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(new Date())+' · IST'}
+setInterval(tick,1000);tick();
+function start(){if(!window.isSecureContext){$('status').textContent='GPS blocked: open this page from an HTTPS website. A local file may not be allowed to use GPS.';return}if(!navigator.geolocation){$('status').textContent='This browser does not support location access.';return}if(watch!==null)return;$('status').textContent='Requesting GPS permission…';watch=navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy};const ll=[pos.lat,pos.lon];if(!userPin)userPin=L.marker(ll,{icon:icon('#438cff')}).addTo(map).bindPopup('Your live location');else userPin.setLatLng(ll);$('status').textContent=`GPS live · accuracy ±${Math.round(pos.accuracy)} m`;map.panTo(ll);calc()},e=>{watch=null;$('gpsButton').textContent='▶ START LIVE GPS';$('status').textContent=({1:'Location permission denied. Allow location for this site in browser settings.',2:'GPS position unavailable. Turn on device location and try outdoors.',3:'GPS request timed out. Try again.'})[e.code]||e.message},{enableHighAccuracy:true,maximumAge:3000,timeout:25000});$('gpsButton').textContent='■ STOP GPS'}
+function stop(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;$('gpsButton').textContent='▶ START LIVE GPS';$('status').textContent='GPS paused.'}
+$('gpsButton').onclick=()=>watch===null?start():stop();
+$('centerButton').onclick=()=>{if(pos)map.setView([pos.lat,pos.lon],14);else map.fitBounds(routeLayer?routeLayer.getBounds():L.latLngBounds([origin,...stops,dest].map(p=>[p.lat,p.lon])).pad(.1))};
+async function route(a,b){const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`);if(!r.ok)throw Error('Routing unavailable');const j=await r.json();if(j.code!=='Ok')throw Error('No route');return j.routes[0]}
+async function calc(){if(!pos||etaBusy||Date.now()-lastEta<25000)return;etaBusy=true;lastEta=Date.now();try{const next=stops.find(s=>Math.hypot(s.lat-pos.lat,s.lon-pos.lon)>.004)||dest;const [a,b]=await Promise.all([route(pos,next),route(pos,dest)]);const now=Date.now();$('nextEta').textContent=timeString(new Date(now+a.duration*1000));$('nextName').textContent=`${next.name} · ${(a.distance/1000).toFixed(0)} km away`;$('destEta').textContent=timeString(new Date(now+b.duration*1000));$('destDistance').textContent=`${(b.distance/1000).toFixed(0)} km remaining · driving estimate`}catch(e){$('status').textContent='GPS is live, but ETA service is unavailable. Check internet.'}finally{etaBusy=false}}
+fillEditor();drawPins();drawRoute();
+})();
+</script>
+</body>
+</html>
