@@ -2,545 +2,295 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e">
-<title>Curvv.ev Road Trip Tracker</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<title>Hyderabad to Karunagapally trip tracker</title>
+<meta name="claude:search" content="An elegant electric-car trip tracker for Hyderabad to Karunagapally via Kurnool, Anantapur, Devanahalli, Mysuru, Payyanur and Ponnani. Vertical station timeline, simple line map, editable departure and driving times with automatic arrivals, GPS auto-logging of stops, and a hidden menu to add stops. Works on phone and tablet.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#eef2ef;--card:#fff;--tx:#14211b;--mu:#5d6d64;--pr:#0b6b4d;--prt:#fff;--ac:#0b57d0;--wa:#a85a00;--er:#c62828;--bd:#d6dfd9;--hd:#0b3d2e}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1511;--card:#17211c;--tx:#e6efe9;--mu:#92a69a;--pr:#34c28f;--prt:#06231a;--ac:#7db0ff;--wa:#f0b35a;--er:#ff8a80;--bd:#2a3a32;--hd:#08231a}}
-*{box-sizing:border-box}html,body{margin:0}
-body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(68px + env(safe-area-inset-bottom));overflow-x:hidden}
-header{background:var(--hd);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;position:sticky;top:0;z-index:1000}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
-#clock{font-variant-numeric:tabular-nums;font-size:13px;opacity:.9;text-align:right}
-.seg{display:flex;gap:6px;margin-top:6px}
-.seg button{flex:1;padding:10px 6px;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:600;font-size:14px;min-height:44px}
-.seg button.on{background:#fff;color:var(--hd);border-color:#fff}
-#net{background:var(--wa);color:#fff;padding:4px 12px;font-size:13px;text-align:center}
-main{padding:10px;max-width:760px;margin:0 auto}
-section[hidden],#net[hidden],#modal[hidden]{display:none}
-#map{height:36vh;min-height:230px;border-radius:12px;border:1px solid var(--bd);background:#cfd8d3;overflow:hidden;position:relative;z-index:1}
-.mapmsg{padding:20px;color:#333;font-size:14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.sp{justify-content:space-between}
-.mu{color:var(--mu)}.sm{font-size:13px}.big{font-size:18px;font-weight:700;margin:4px 0}
-h3{margin:2px 0 8px;font-size:16px}
-button,select,input,textarea{font:inherit;color:inherit}
-.btn{min-height:46px;padding:10px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--card);font-weight:600;cursor:pointer}
-.btn.p{background:var(--pr);color:var(--prt);border-color:var(--pr)}
-.btn.d{color:var(--er);border-color:var(--er)}
-.btn.s{min-height:38px;padding:6px 10px;font-size:13px}
-.btn:disabled{opacity:.55}
-.btn.w{width:100%}
-.chip{display:inline-block;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);font-size:12px;color:var(--mu)}
-.chip.warn{color:var(--wa);border-color:var(--wa)}.chip.ok{color:var(--pr);border-color:var(--pr)}.chip.bad{color:var(--er);border-color:var(--er)}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
-.kv div{min-width:0;overflow-wrap:anywhere}
-.kv span{display:block;font-size:12px;color:var(--mu)}
-.kv b{font-size:14px}
-.bar{height:10px;border-radius:99px;background:var(--bd);overflow:hidden;margin:6px 0}
-.bar i{display:block;height:100%;background:var(--pr)}
-select,input,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);min-height:44px}
-label{display:block;font-size:13px;color:var(--mu);margin:8px 0 2px}
-label.ck{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px}
-label.ck input{width:22px;min-height:22px}
-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px}
-td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
-.ev{border-bottom:1px solid var(--bd);padding:8px 0;overflow-wrap:anywhere}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);z-index:1000}
-nav button{flex:1;border:0;background:transparent;padding:10px 2px;min-height:58px;font-size:12px;font-weight:600;color:var(--mu)}
-nav button.on{color:var(--pr);box-shadow:inset 0 3px 0 var(--pr)}
-nav button b{display:block;font-size:20px}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:3000;display:flex;align-items:flex-end;justify-content:center}
-#mbox{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
-.mb{display:flex;gap:8px;margin-top:14px}.mb .btn{flex:1}
-#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;z-index:4000;max-width:90vw;font-size:14px;display:none}
-.note{border-left:4px solid var(--wa);padding:6px 10px;background:var(--card);border-radius:6px;font-size:13px;margin:8px 0}
-.leaflet-container{font:inherit}
+:root{--bg:#f4f5f8;--card:#fff;--ink:#131a2b;--mute:#6a7488;--line:#e4e8ef;--acc:#2b5fd9;--tint:#e9effc;--bad:#d4393f;--ok:#1f8f63;--sh:0 1px 2px rgba(19,26,43,.05),0 8px 28px rgba(19,26,43,.07);
+box-sizing:border-box;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1320;--card:#171e2f;--ink:#e9eef8;--mute:#93a0b6;--line:#2a3347;--acc:#6b9bff;--tint:#1f2a47;--bad:#ff7076;--ok:#4cc79a;--sh:0 8px 28px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1320;--card:#171e2f;--ink:#e9eef8;--mute:#93a0b6;--line:#2a3347;--acc:#6b9bff;--tint:#1f2a47;--bad:#ff7076;--ok:#4cc79a;--sh:0 8px 28px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{padding:calc(18px + env(safe-area-inset-top,0px)) 20px 6px}
+.w{max-width:1040px;margin:0 auto}
+.hd{display:flex;align-items:center;gap:12px}
+h1{margin:0;font-size:clamp(1.3rem,4.5vw,1.9rem);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.hd p{margin:2px 0 0;color:var(--mute);font-size:.86rem}
+.hd>div{flex:1}
+.ic{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);display:grid;place-items:center;cursor:pointer;box-shadow:var(--sh)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tabs{display:inline-flex;background:var(--line);border-radius:999px;padding:3px;margin:14px 0 4px}
+.tabs button{font:inherit;font-weight:600;border:0;background:none;color:var(--mute);padding:8px 22px;border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(19,26,43,.15)}
+.grid{display:grid;gap:16px;padding:12px 16px 40px}
+@media(min-width:820px){.grid{grid-template-columns:minmax(340px,400px) 1fr;align-items:start;padding:12px 20px 48px}.side{position:sticky;top:16px}}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--sh);border:1px solid var(--line);overflow:hidden}
+.sum{display:flex;justify-content:space-between;padding:14px 18px 0;color:var(--mute);font-size:.84rem}
+.sum b{color:var(--ink);font-weight:600}
+.map svg{display:block;width:100%;height:auto;max-height:340px}
+.gps{border-top:1px solid var(--line);padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.gps button{font:inherit;font-weight:600;font-size:.85rem;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.gps button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+#locmsg{flex-basis:100%;color:var(--mute);font-size:.82rem}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;max-width:100%}
+.buf{margin-left:auto;color:var(--mute);font-size:.82rem}
+.buf input{width:58px;padding:4px 6px}
+.list{padding:10px 0 18px}
+.row{display:grid;grid-template-columns:112px 30px 1fr;column-gap:8px;padding:0 18px}
+@media(min-width:820px){.row{grid-template-columns:132px 34px 1fr}}
+.tm{text-align:right;padding:8px 0}
+.tm small{display:block;color:var(--mute);font-size:.72rem}
+.tm .a{font-weight:600}
+.tm input{width:100px;text-align:right;font-weight:600}
+.rail{position:relative}
+.rail::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.row.first .rail::before{top:22px}
+.row.last .rail::before{bottom:calc(100% - 22px)}
+.dot{position:absolute;left:50%;top:15px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--card);border:3px solid var(--acc)}
+.row.near .dot{background:var(--acc);box-shadow:0 0 0 6px var(--tint)}
+.nm{padding:9px 0}
+.nm b{display:block;font-size:1.02rem;font-weight:600}
+.halt,.act{display:block;font-size:.8rem;color:var(--mute)}
+.halt.bad{color:var(--bad);font-weight:600}
+.act{color:var(--ok);font-weight:600}
+.act.late{color:var(--bad)}
+.leg .nm{display:flex;align-items:center;gap:10px;min-height:58px;padding:4px 0;color:var(--mute);font-size:.84rem}
+.leg .tm{display:flex;align-items:center;justify-content:flex-end;font-size:.8rem;color:var(--mute)}
+.leg input{width:92px}
+#ov{position:fixed;inset:0;background:rgba(10,16,30,.5);display:none;align-items:flex-end;justify-content:center;z-index:9;padding-top:env(safe-area-inset-top,0px)}
+#ov.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:20px 20px calc(22px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+@media(min-width:620px){#ov{align-items:center}.sheet{border-radius:22px}}
+.sheet h3{margin:0 0 12px;font-size:1.15rem}
+.sheet label{display:block;font-size:.8rem;color:var(--mute);margin:10px 0 0}
+.sheet label input,.sheet label select{display:block;width:100%;margin-top:4px;color:var(--ink);font-size:.95rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mi{display:block;width:100%;text-align:left;font:inherit;font-weight:600;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:14px 2px;cursor:pointer}
+.mi span{float:right;color:var(--mute);font-weight:400}
+.btns{display:flex;gap:10px;margin-top:16px;justify-content:flex-end}
+.btn{font:inherit;font-weight:600;border-radius:12px;padding:10px 18px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.err{color:var(--bad);font-size:.82rem;min-height:1.2em;margin-top:8px}
+.lg{padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.lg small{display:block;color:var(--mute)}
+.rm{float:right;color:var(--bad);background:none;border:0;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
-<header>
-  <div class="top"><b>⚡ Curvv.ev Road Trip Tracker</b><span id="clock"></span></div>
-  <div class="seg" id="caseSeg"></div>
-</header>
-<div id="net" hidden>Offline – map tiles may not load. Manual tracking and saved data still work.</div>
-<main>
-  <section id="t-drive">
-    <div id="map"></div>
-    <div id="gpsbar"></div>
-    <div id="dash"></div>
-  </section>
-  <section id="t-stops" hidden></section>
-  <section id="t-log" hidden></section>
-  <section id="t-cases" hidden></section>
-</main>
-<nav>
-  <button data-a="tab" data-t="drive" class="on"><b>🧭</b>Drive</button>
-  <button data-a="tab" data-t="stops"><b>📍</b>Stops &amp; Schedule</button>
-  <button data-a="tab" data-t="log"><b>📝</b>Journey Log</button>
-  <button data-a="tab" data-t="cases"><b>⚙️</b>Cases &amp; Settings</button>
-</nav>
-<div id="modal" hidden><div id="mbox"></div></div>
-<div id="toast"></div>
-<input type="file" id="impfile" accept=".json,application/json" hidden>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<header><div class="w"><div class="hd"><div><h1>Hyderabad to Karunagapally</h1><p>Electric car trip tracker</p></div>
+<button class="ic" id="more" aria-label="More options"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/></svg></button></div>
+<div class="tabs"><button id="p1" aria-pressed="true">Part 1</button><button id="p2" aria-pressed="false">Part 2</button></div></div></header>
+<div class="w"><div class="grid">
+<aside class="side"><div class="card"><div class="sum" id="sum"></div><div class="map"><svg id="map" viewBox="0 0 320 300" role="img" aria-label="Route map"></svg></div>
+<div class="gps"><button id="loc">Locate me</button><button id="trk" aria-pressed="false">Auto log stops</button><label class="buf">Buffer <input id="buf" type="number" min="0" step="5" value="60"> min</label><span id="locmsg">Auto log notes a stop when the car stays still for 3 minutes. Keep this page open.</span></div></div></aside>
+<section class="card list" id="list"></section>
+</div></div>
+<div id="ov"><div class="sheet" id="sheet"></div></div>
 <script>
-(function(){
-'use strict';
-var KEY='curvv_tracker_v1';
-var $=function(s){return document.querySelector(s)};
-var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-var uid=function(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4)};
-var clone=function(o){return JSON.parse(JSON.stringify(o))};
-var T=function(d,h,m){return new Date(2026,11,d,h,m).getTime()};
-var TYPES={start:'Start',destination:'Destination',charging:'Charging',rest:'Rest',meal:'Meal',overnight:'Overnight stay',other:'Other'};
-var LOGTYPES=['Journey started','Arrival confirmed','Departure confirmed','Charging started','Charging completed','Rest stop','Meal stop','Overnight stay','Manual note','Schedule edit','Stop added','Stop removed','Schedule reset','Correction'];
-var COLORS={start:'#0b57d0',destination:'#c62828',charging:'#0b6b4d',rest:'#7b5ea7',meal:'#a85a00',overnight:'#444',other:'#777'};
-
-/* ---------- formatting ---------- */
-function fmt(ms){if(ms==null||isNaN(ms))return'—';return new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})}
-function fmtS(ms){return new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
-function hm(m){m=Math.round(m);var h=Math.floor(m/60),r=m%60;return h>0?h+'h '+String(r).padStart(2,'0')+'m':r+'m'}
-function loc(ms){if(ms==null)return'';var d=new Date(ms),z=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())}
-function delayTxt(ms){if(ms==null||isNaN(ms))return'Unavailable';var m=Math.round(ms/6e4);if(m===0)return'On schedule';return m>0?hm(m)+' late':hm(-m)+' ahead'}
-function diffTxt(a,b){if(a==null||b==null||isNaN(a)||isNaN(b))return'n/a';var d=Math.round((b-a)/6e4);if(d===0)return'Same';return d<0?'Case 2 earlier by '+hm(-d):'Case 2 later by '+hm(d)}
-function fix6(n){return n==null?'':(+n).toFixed(5)}
-
-/* ---------- default data ---------- */
-function S_(name,type,o){return Object.assign({id:uid(),name:name,type:type,dist:null,drive:null,arr:null,dep:null,stay:0,lat:null,lng:null,approx:true,prov:false},o||{})}
-function defaultCase(name){
-  var p1=[S_('Hyderabad','start',{dep:T(17,2,0),lat:17.385,lng:78.487}),
-    S_('Kurnool','charging',{dist:226,drive:210,arr:T(17,5,30),dep:T(17,6,30),stay:60,lat:15.829,lng:78.037}),
-    S_('Anantapur','charging',{dist:146,drive:150,arr:T(17,9,0),dep:T(17,10,0),stay:60,lat:14.681,lng:77.6}),
-    S_('Devanahalli','charging',{dist:179,drive:180,arr:T(17,13,0),dep:T(17,14,0),stay:60,lat:13.248,lng:77.712}),
-    S_('Mysuru','overnight',{dist:187,drive:210,arr:T(17,17,30),dep:T(18,11,0),stay:1050,lat:12.296,lng:76.639}),
-    S_('Payyanur','destination',{drive:289,arr:T(18,15,49),lat:12.093,lng:75.202})];
-  var p2=[S_('Payyanur','start',{dep:T(21,2,0),lat:12.093,lng:75.202}),
-    S_('Vadanappally','charging',{dist:245,drive:299,arr:T(21,6,59),dep:T(21,7,59),stay:60,lat:10.41,lng:76.08}),
-    S_('Karunagappally','destination',{dist:220,drive:343,arr:T(21,13,42),lat:9.057,lng:76.536})];
-  var names=[['Karunagappally','start',9.057,76.536],['Thrissur','other',10.527,76.214],['Nasiyanur (near Erode)','other',11.34,77.69],['Bengaluru','other',12.972,77.594],['Anantapur','other',14.681,77.6],['Kurnool','other',15.829,78.037],['Hyderabad','destination',17.385,78.487]];
-  var p3=names.map(function(n){return S_(n[0],n[1],{lat:n[2],lng:n[3],prov:true})});
-  var parts=[{id:'p1',title:'Part 1: Hyderabad → Payyanur',date:'17–18 Dec 2026',stops:p1},
-    {id:'p2',title:'Part 2: Payyanur → Karunagappally',date:'21 Dec 2026',stops:p2},
-    {id:'p3',title:'Part 3: Return journey',date:'26 Dec 2026 (timings provisional – not verified)',stops:p3}];
-  var orig={};parts.forEach(function(p){orig[p.id]=clone(p.stops)});
-  return{name:name,parts:parts,orig:orig,act:{},log:[],active:0};
-}
-function defaultState(){var c1=defaultCase('Case 1 – Planned');var c2=clone(c1);c2.name='Case 2 – Alternative';return{v:1,active:'c1',settings:{follow:true},cases:{c1:c1,c2:c2}}}
-function valid(d){try{return !!(d&&d.cases&&['c1','c2'].every(function(k){var c=d.cases[k];return c&&Array.isArray(c.parts)&&c.parts.length&&c.parts.every(function(p){return p.id&&Array.isArray(p.stops)&&p.stops.length>=2})&&c.act&&typeof c.act==='object'&&Array.isArray(c.log)&&c.orig&&typeof c.orig==='object'}))}catch(e){return false}}
-function normalize(d){d.active=d.active==='c2'?'c2':'c1';d.settings=d.settings||{follow:true};['c1','c2'].forEach(function(k){var c=d.cases[k];c.name=c.name||k;c.active=Math.min(Math.max(c.active|0,0),c.parts.length-1)});return d}
-var S;
-function load(){var raw=null;try{raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);if(valid(d))return normalize(d);try{localStorage.setItem(KEY+'_corrupt',raw)}catch(e){}}}catch(e){if(raw){try{localStorage.setItem(KEY+'_corrupt',raw)}catch(x){}}}return defaultState()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save – browser storage is full or blocked.')}}
-S=load();
-
-/* ---------- accessors ---------- */
-function cur(){return S.cases[S.active]}
-function curPart(C){C=C||cur();return C.parts[C.active]}
-function getAct(C,p){return C.act[p.id]||(C.act[p.id]={})}
-
-/* ---------- ETA engine ---------- */
-function compute(p,act,now){
-  var st=p.stops,R=[],prevDep=null,prevAct=false;
-  for(var i=0;i<st.length;i++){
-    var s=st[i],a=act[s.id]||{};
-    var x={s:s,aArr:a.arr?a.arr.ts:null,aDep:a.dep?a.dep.ts:null,eArr:null,eDep:null};
-    if(i>0){
-      if(x.aArr!=null)x.eArr=x.aArr;
-      else{
-        var pr=st[i-1];
-        var tr=s.drive!=null?s.drive*6e4:((s.arr!=null&&pr.dep!=null)?s.arr-pr.dep:null);
-        if(prevDep!=null&&tr!=null){x.eArr=prevDep+tr;if(prevAct&&x.eArr<now)x.eArr=now}
-      }
-    }
-    if(i<st.length-1){
-      if(x.aDep!=null)x.eDep=x.aDep;
-      else if(i===0){x.eDep=s.dep;if(x.eDep!=null&&x.eDep<now)x.eDep=now}
-      else if(x.eArr!=null){
-        var b=(s.type==='overnight'&&s.dep!=null)?Math.max(x.eArr,s.dep):x.eArr+(s.stay||0)*6e4;
-        if(x.aArr!=null&&b<now)b=now;
-        x.eDep=b;
-      }
-    }
-    prevDep=x.eDep;prevAct=x.aDep!=null;
-    R.push(x);
-  }
-  return R;
-}
-function status(p,act){
-  var st=p.stops;
-  for(var i=0;i<st.length;i++){
-    var a=act[st[i].id]||{};
-    if(i>0&&!a.arr)return{k:'arr',i:i,cur:i-1,nxt:i};
-    if(i<st.length-1&&!a.dep)return{k:'dep',i:i,cur:i,nxt:i+1};
-  }
-  return{k:'done',i:st.length-1,cur:st.length-1,nxt:null};
-}
-function prog(C,p){var st=p.stops,a=C.act[p.id]||{},t=0,d=0;st.forEach(function(s,i){var x=a[s.id]||{};if(i>0){t++;if(x.arr)d++}if(i<st.length-1){t++;if(x.dep)d++}});return{t:t,d:d,pct:t?Math.round(d/t*100):0}}
-function caseProg(C){var t=0,d=0;C.parts.forEach(function(p){var r=prog(C,p);t+=r.t;d+=r.d});return t?Math.round(d/t*100):0}
-function remKm(C,p){var a=C.act[p.id]||{},k=0,unk=false;p.stops.forEach(function(s,i){if(i>0&&!(a[s.id]&&a[s.id].arr)){if(s.dist==null)unk=true;else k+=s.dist}});return{k:k,unk:unk}}
-function partSummary(C,p){
-  var R=compute(p,C.act[p.id]||{},Date.now()),f=R[0],l=R[R.length-1];
-  var est=l.eArr;
-  return{schedDep:f.s.dep,actDep:f.aDep,schedArr:l.s.arr,estArr:est,delay:(est!=null&&l.s.arr!=null)?est-l.s.arr:null,pct:prog(C,p).pct};
-}
-
-/* ---------- GPS ---------- */
-var G={watch:null,fix:null,status:'off',err:''};
-var map=null,layer=null,gpsMk=null,gpsCircle=null,fitKey='';
-function fixFrom(pos){return{lat:pos.coords.latitude,lng:pos.coords.longitude,acc:pos.coords.accuracy,ts:Date.now()}}
-function gpsStart(){
-  if(!navigator.geolocation){G.status='unavailable';G.err='This browser has no GPS/geolocation support. Manual tracking still works.';renderGps();return}
-  if(G.watch!=null)return;
-  G.status='searching';G.err=window.isSecureContext===false?'Location needs HTTPS. GitHub Pages uses HTTPS; opening the file directly may block GPS.':'';
-  G.watch=navigator.geolocation.watchPosition(function(pos){
-    G.fix=fixFrom(pos);G.status='live';G.err='';renderGps();renderDash();updateGpsMarker(true);
-  },function(e){
-    if(e.code===1){G.status='denied';G.err='Location permission denied. Allow location for this site in Chrome (lock icon → Permissions), then press Start GPS. Manual tracking still works.';stopWatch()}
-    else if(e.code===2){G.status='unavailable';G.err='Position unavailable. Move to open sky or check device location is on. Manual tracking still works.'}
-    else{G.status='searching';G.err='Waiting for a GPS signal (timed out). Still trying…'}
-    renderGps();
-  },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
-  renderGps();
-}
-function stopWatch(){if(G.watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(G.watch);G.watch=null}
-function gpsStop(){stopWatch();G.status='off';G.err='';renderGps()}
-function getFix(){
-  return new Promise(function(res){
-    if(G.fix&&Date.now()-G.fix.ts<90000)return res(G.fix);
-    if(!navigator.geolocation)return res(null);
-    var done=false,tm=setTimeout(function(){if(!done){done=true;res(null)}},6000);
-    navigator.geolocation.getCurrentPosition(function(p){if(!done){done=true;clearTimeout(tm);var f=fixFrom(p);G.fix=f;res(f)}},function(){if(!done){done=true;clearTimeout(tm);res(null)}},{enableHighAccuracy:true,timeout:5000,maximumAge:30000});
+const BASE={"Hyderabad":[17.385,78.487],"Kurnool":[15.829,78.037],"Anantapur":[14.681,77.6],"Devanahalli":[13.248,77.712],"Mysuru":[12.296,76.639],"Payyanur":[12.093,75.202],"Charge Mod Ponnani":[10.767,75.926],"Karunagapally":[9.056,76.538]};
+const KEY="trip-tracker-v4",STOP_MS=180000;
+const pad=t=>t.padStart(5,"0");
+const mk=a=>({from:a[0],to:a[1],km:a[2],drive:pad(a[3]),date:a[4],dep:pad(a[5])});
+const DEF=()=>({S:{"Part 1":[["Hyderabad","Kurnool",226,"3:30","2026-12-17","2:00"],["Kurnool","Anantapur",146,"2:30","2026-12-17","6:30"],["Anantapur","Devanahalli",179,"3:00","2026-12-17","10:00"],["Devanahalli","Mysuru",187,"3:30","2026-12-18","2:00"],["Mysuru","Payyanur",201,"5:16","2026-12-18","6:30"]].map(mk),
+"Part 2":[["Payyanur","Charge Mod Ponnani",216,"4:00","2026-12-21","2:00"],["Charge Mod Ponnani","Karunagapally",230,"8:00","2026-12-21","7:00"]].map(mk)},xy:{},log:[],actual:{},tracking:false});
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.S&&j.S["Part 1"])return j}catch(e){}return null}
+let ST=load()||DEF(),XY={};const rebuildXY=()=>{XY=Object.assign({},BASE,ST.xy)};rebuildXY();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+let pt="Part 1",me=null,watch=null,tr={anchor:null,anchorT:0,open:null,last:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const mins=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
+const hm=m=>Math.floor(m/60)+":"+p2(m%60);
+const pm=m=>p2(Math.floor(m/60))+":"+p2(m%60);
+const clk=m=>pm(m%1440);
+const dt=(d,n)=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+(n||0));return x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})};
+const addDays=(d,n)=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+n);return x.getFullYear()+"-"+p2(x.getMonth()+1)+"-"+p2(x.getDate())};
+const tclock=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+const legs=()=>ST.S[pt];
+const namesOf=L=>[L[0].from,...L.map(l=>l.to)];
+const names=()=>namesOf(legs());
+function haversine(a,b){const r=x=>x*Math.PI/180,dA=r(b[0]-a[0]),dO=r(b[1]-a[1]);const h=Math.sin(dA/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dO/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+/* timeline */
+function build(){
+  const L=legs(),N=names(),el=$("list");el.innerHTML="";
+  N.forEach((n,i)=>{
+    const r=document.createElement("div");r.className="row"+(i==0?" first":"")+(i==N.length-1?" last":"");r.dataset.st=n;
+    const dep=i<L.length?`<small>Departs</small><input type="time" aria-label="Departure from ${esc(n)}" value="${L[i].dep}"><small>${dt(L[i].date)}</small>`:"";
+    r.innerHTML=`<div class="tm">${i>0?`<small>Arrives</small><div class="a" id="a${i}"></div><small id="ad${i}"></small>`:""}${dep}</div><div class="rail"><i class="dot"></i></div><div class="nm"><b>${esc(n)}</b><span class="halt" id="h${i}"></span><span class="act" id="x${i}"></span></div>`;
+    if(dep)r.querySelector("input").oninput=e=>{if(e.target.value){L[i].dep=e.target.value;save();calc()}};
+    el.appendChild(r);
+    if(i<L.length){
+      const g=document.createElement("div");g.className="row leg";
+      g.innerHTML=`<div class="tm">${L[i].km} km</div><div class="rail"></div><div class="nm"><span>Driving</span><input type="time" aria-label="Driving time ${esc(L[i].from)} to ${esc(L[i].to)}" value="${L[i].drive}"></div>`;
+      g.querySelector("input").oninput=e=>{if(e.target.value){L[i].drive=e.target.value;save();calc()}};
+      el.appendChild(g)}
   });
+  drawMap();calc();
 }
-function recentFix(){return G.fix&&Date.now()-G.fix.ts<120000?G.fix:null}
-
-/* ---------- log ---------- */
-function addLog(C,o){
-  var p=o.part||curPart(C),f=o.fix;
-  C.log.push({id:uid(),ts:o.ts||Date.now(),caseKey:C===S.cases.c1?'c1':'c2',caseName:C.name,partId:p.id,part:p.title,stop:o.stop||'',type:o.type,lat:f?f.lat:null,lng:f?f.lng:null,acc:f?f.acc:null,notes:o.notes||''});
-}
-
-/* ---------- UI helpers ---------- */
-var tt=null;
-function toast(m){var t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(function(){t.style.display='none'},3200)}
-var mbtns=[];
-function modal(o){
-  mbtns=o.btns||[];
-  $('#mbox').innerHTML='<h3>'+esc(o.title)+'</h3>'+o.html+'<div class="mb">'+mbtns.map(function(b,i){return'<button class="btn '+(b.c||'')+'" data-a="mb" data-i="'+i+'">'+esc(b.t)+'</button>'}).join('')+'</div>';
-  $('#modal').hidden=false;
-}
-function closeModal(){$('#modal').hidden=true;$('#mbox').innerHTML='';mbtns=[]}
-function ask(title,msg,ok,fn,danger){modal({title:title,html:'<p>'+msg+'</p>',btns:[{t:'Cancel'},{t:ok,c:danger?'d':'p',f:fn}]})}
-function mv(n){var e=$('#mbox [name="'+n+'"]');return e?(e.type==='checkbox'?e.checked:e.value):''}
-function num(v){v=String(v).trim();if(v==='')return null;var n=Number(v);return isFinite(n)?n:NaN}
-function dtv(v){return v?new Date(v).getTime():null}
-function download(name,text,mime){var b=new Blob([text],{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}
-function partSel(C){return'<label>Journey part</label><select data-c="part">'+C.parts.map(function(p,i){return'<option value="'+i+'"'+(i===C.active?' selected':'')+'>'+esc(p.title)+'</option>'}).join('')+'</select>'}
-
-/* ---------- rendering ---------- */
-function renderHead(){
-  $('#caseSeg').innerHTML=['c1','c2'].map(function(k){return'<button data-a="case" data-c="'+k+'" class="'+(S.active===k?'on':'')+'">'+esc(S.cases[k].name)+'</button>'}).join('');
-}
-function renderGps(){
-  var g=G,lab={off:'GPS off',searching:'Searching…',live:'GPS live',denied:'Permission denied',unavailable:'Unavailable'}[g.status];
-  var cls=g.status==='live'?'ok':(g.status==='off'?'':(g.status==='searching'?'warn':'bad'));
-  var pos=g.fix?fix6(g.fix.lat)+', '+fix6(g.fix.lng)+' · ±'+Math.round(g.fix.acc)+' m · '+new Date(g.fix.ts).toLocaleTimeString('en-GB'):'No position yet';
-  $('#gpsbar').innerHTML='<div class="card"><div class="row sp"><span class="chip '+cls+'">'+lab+'</span><span class="sm mu">'+esc(pos)+'</span></div>'
-   +(g.err?'<div class="note">'+esc(g.err)+'</div>':'')
-   +'<div class="row" style="margin-top:8px"><button class="btn p" style="flex:1" data-a="gpsStart"'+(g.watch!=null?' disabled':'')+'>Start GPS</button><button class="btn" style="flex:1" data-a="gpsStop"'+(g.watch==null?' disabled':'')+'>Stop GPS</button></div>'
-   +'<label class="ck"><input type="checkbox" data-c="follow"'+(S.settings.follow?' checked':'')+'> Map follows my location</label>'
-   +'<div class="sm mu">Map position only – this app does not provide turn-by-turn navigation.</div></div>';
-}
-function renderDash(){
-  var C=cur(),p=curPart(),a=C.act[p.id]||{},now=Date.now(),R=compute(p,a,now),st=status(p,a),n=p.stops.length;
-  var cs=p.stops[st.cur],ns=st.nxt!=null?p.stops[st.nxt]:null,fi=st.nxt!=null?st.nxt:n-1,F=R[fi],fs=p.stops[fi],last=R[n-1];
-  var pr=prog(C,p),rk=remKm(C,p),NA='Unavailable';
-  var state=st.k==='done'?'Part complete':(st.k==='arr'?(st.i===1&&!(a[p.stops[0].id]&&a[p.stops[0].id].dep)?'Not started':'Driving to '+ns.name):'At '+cs.name);
-  if(st.k==='arr'&&st.i===1&&!(a[p.stops[0].id]||{}).dep)state='Not started';
-  var btn;
-  if(st.k==='done')btn='<button class="btn w" disabled>Journey part complete ✓</button>';
-  else if(st.k==='arr'&&st.cur===0&&!(a[p.stops[0].id]||{}).dep)btn='<button class="btn p w" data-a="conf" data-id="'+cs.id+'" data-k="dep">Confirm departure from '+esc(cs.name)+'</button>';
-  else if(st.k==='arr')btn='<button class="btn p w" data-a="conf" data-id="'+ns.id+'" data-k="arr">Confirm arrival at '+esc(ns.name)+'</button>';
-  else btn='<button class="btn p w" data-a="conf" data-id="'+cs.id+'" data-k="dep">Confirm departure from '+esc(cs.name)+'</button>';
-  var g=G.fix?fix6(G.fix.lat)+', '+fix6(G.fix.lng)+' (±'+Math.round(G.fix.acc)+' m)':'Not available';
-  $('#dash').innerHTML=partSel(C)
-   +'<div class="card"><div class="row sp"><b>'+esc(C.name)+'</b><span class="chip">'+esc(state)+'</span></div>'
-   +'<div class="bar"><i style="width:'+pr.pct+'%"></i></div><div class="sm mu">Progress: '+pr.pct+'% ('+pr.d+' of '+pr.t+' confirmations) · Remaining: '+(rk.unk?(rk.k?rk.k+' km + unknown leg':'distance not set'):rk.k+' km')+'</div></div>'
-   +'<div class="card">'+btn+'</div>'
-   +'<div class="card"><h3>'+esc(fs.name)+(ns?' (next stop)':' (destination)')+'</h3><div class="kv">'
-   +'<div><span>Current stop</span><b>'+esc(cs.name)+'</b></div><div><span>Next stop</span><b>'+(ns?esc(ns.name):'—')+'</b></div>'
-   +'<div><span>Scheduled arrival</span><b>'+fmt(fs.arr)+'</b></div><div><span>Actual arrival</span><b>'+(F.aArr!=null?fmt(F.aArr):'Not yet')+'</b></div>'
-   +'<div><span>Scheduled departure</span><b>'+(fi<n-1?fmt(fs.dep):'—')+'</b></div><div><span>Actual departure</span><b>'+(fi<n-1?(F.aDep!=null?fmt(F.aDep):'Not yet'):'—')+'</b></div>'
-   +'<div><span>Revised ETA at next stop</span><b>'+(F.eArr!=null?fmt(F.eArr):NA)+'</b></div>'
-   +'<div><span>Revised ETA at destination</span><b>'+(last.eArr!=null?fmt(last.eArr):NA)+'</b></div>'
-   +'<div><span>Scheduled destination arrival</span><b>'+fmt(last.s.arr)+'</b></div><div><span>Delay / time saved</span><b>'+(last.eArr!=null&&last.s.arr!=null?delayTxt(last.eArr-last.s.arr):NA)+'</b></div>'
-   +'<div><span>GPS position</span><b>'+esc(g)+'</b></div><div><span>Date &amp; time</span><b>'+esc(fmtS(now))+'</b></div></div>'
-   +(p.stops.some(function(s){return s.prov})?'<div class="note">Some timings in this part are provisional or not entered. ETAs show “Unavailable” until you add drive times.</div>':'')+'</div>';
-  updateMap();
-}
-function stopCard(C,p,R,i){
-  var x=R[i],s=x.s,n=p.stops.length,a=(C.act[p.id]||{})[s.id]||{};
-  var coord=s.lat!=null&&s.lng!=null?fix6(s.lat)+', '+fix6(s.lng)+(s.approx?' (approximate town centre)':' (entered)'):'No coordinates – map location unavailable';
-  function evb(k,label){var r=a[k];if(i===0&&k==='arr'||i===n-1&&k==='dep')return'';
-    if(r)return'<div class="row sp"><span class="chip ok">'+label+' ✓ '+esc(fmt(r.ts))+(r.lat!=null?' · GPS ±'+Math.round(r.acc)+'m':' · location not captured')+'</span><button class="btn s" data-a="fix" data-id="'+s.id+'" data-k="'+k+'">Correct</button></div>';
-    return'<button class="btn p s" style="flex:1" data-a="conf" data-id="'+s.id+'" data-k="'+k+'">Confirm '+(k==='arr'?'arrival':'departure')+'</button>'}
-  var fixed=i===0||i===n-1;
-  return'<div class="card"><div class="row"><b>'+(i+1)+'. '+esc(s.name)+'</b><span class="chip">'+TYPES[s.type]+'</span>'+(s.prov?'<span class="chip warn">Provisional</span>':'')+'</div>'
-   +(i>0?'<div class="sm mu">From previous: '+(s.dist!=null?s.dist+' km':'distance not set')+' · '+(s.drive!=null?hm(s.drive):'drive time not set')+'</div>':'')
-   +'<div class="sm" style="margin-top:6px">'+(i>0?'<div>Arrive – Plan: '+fmt(s.arr)+' · Revised: <b>'+(x.eArr!=null?fmt(x.eArr):'Unavailable')+'</b> · Actual: '+(x.aArr!=null?fmt(x.aArr):'—')+'</div>':'')
-   +(i<n-1?'<div>Depart – Plan: '+fmt(s.dep)+' · Revised: <b>'+(x.eDep!=null?fmt(x.eDep):'Unavailable')+'</b> · Actual: '+(x.aDep!=null?fmt(x.aDep):'—')+'</div>':'')
-   +(i<n-1&&s.type!=='start'?'<div>Stay: '+hm(s.stay||0)+'</div>':'')+'<div class="mu">'+esc(coord)+'</div></div>'
-   +'<div class="row" style="margin-top:8px">'+evb('arr','Arrived')+evb('dep','Departed')+'</div>'
-   +'<div class="row" style="margin-top:8px"><button class="btn s" data-a="edit" data-id="'+s.id+'">Edit</button>'
-   +'<button class="btn s" data-a="up" data-id="'+s.id+'"'+(fixed||i<=1?' disabled':'')+'>↑</button><button class="btn s" data-a="down" data-id="'+s.id+'"'+(fixed||i>=n-2?' disabled':'')+'>↓</button>'
-   +'<button class="btn s d" data-a="del" data-id="'+s.id+'"'+(fixed?' disabled title="Start and destination are protected"':'')+'>Remove</button></div></div>';
-}
-function renderStops(){
-  var C=cur(),p=curPart(),R=compute(p,C.act[p.id]||{},Date.now());
-  $('#t-stops').innerHTML=partSel(C)+'<div class="sm mu" style="margin:6px 0">'+esc(p.date)+' · Revised times = actual progress + drive time + stay. Plan times are never overwritten by actual times.</div>'
-   +R.map(function(x,i){return stopCard(C,p,R,i)}).join('')
-   +'<button class="btn w" data-a="add">+ Add stop</button>'
-   +'<button class="btn d w" style="margin-top:10px" data-a="resetPart">Reset to Original Schedule ('+esc(C.name)+' · '+esc(p.title.split(':')[0])+')</button>';
-}
-function filteredLog(){
-  var f=ui.lf,rows=[];
-  ['c1','c2'].forEach(function(k){if(f.c==='all'||f.c===k)S.cases[k].log.forEach(function(e){rows.push(e)})});
-  rows=rows.filter(function(e){return(f.p==='all'||e.partId===f.p)&&(f.t==='all'||e.type===f.t)});
-  rows.sort(function(a,b){return b.ts-a.ts});return rows;
-}
-function renderLog(){
-  var f=ui.lf,rows=filteredLog();
-  function opt(v,l,s){return'<option value="'+esc(v)+'"'+(s===v?' selected':'')+'>'+esc(l)+'</option>'}
-  $('#t-log').innerHTML='<div class="card"><h3>Add a note</h3><textarea id="noteTx" rows="2" placeholder="e.g. Lunch break, charger slow"></textarea><button class="btn p w" style="margin-top:8px" data-a="note">Save note to '+esc(cur().name)+'</button></div>'
-   +'<div class="card"><div class="row"><div style="flex:1;min-width:30%"><label>Case</label><select data-c="lfc">'+opt('all','All',f.c)+opt('c1',S.cases.c1.name,f.c)+opt('c2',S.cases.c2.name,f.c)+'</select></div>'
-   +'<div style="flex:1;min-width:30%"><label>Part</label><select data-c="lfp">'+opt('all','All',f.p)+S.cases.c1.parts.map(function(p){return opt(p.id,p.title.split(':')[0],f.p)}).join('')+'</select></div>'
-   +'<div style="flex:1;min-width:30%"><label>Event type</label><select data-c="lft">'+opt('all','All',f.t)+LOGTYPES.map(function(t){return opt(t,t,f.t)}).join('')+'</select></div></div>'
-   +'<button class="btn w" style="margin-top:10px" data-a="csv">Export shown events as CSV ('+rows.length+')</button></div>'
-   +(rows.length?rows.map(function(e){
-      var isAD=e.type==='Arrival confirmed'||e.type==='Departure confirmed';
-      return'<div class="ev"><div class="row sp"><b>'+esc(e.type)+'</b><span class="sm mu">'+esc(fmtS(e.ts))+'</span></div><div class="sm">'+esc(e.caseName)+' · '+esc(e.part)+(e.stop?' · '+esc(e.stop):'')+'</div>'
-      +(e.lat!=null?'<div class="sm mu">GPS '+fix6(e.lat)+', '+fix6(e.lng)+' (±'+Math.round(e.acc)+' m)</div>':(isAD?'<div class="sm" style="color:var(--wa)">Location not captured</div>':''))
-      +(e.notes?'<div class="sm">'+esc(e.notes)+'</div>':'')+'</div>'}).join(''):'<p class="mu">No events yet. Confirm an arrival or departure, or add a note.</p>');
-}
-function renderCases(){
-  var c1=S.cases.c1,c2=S.cases.c2,pi=Math.min(ui.cmp,c1.parts.length-1),p1=c1.parts[pi],p2=c2.parts[Math.min(pi,c2.parts.length-1)];
-  var a=partSummary(c1,p1),b=partSummary(c2,p2);
-  var o1=caseProg(c1),o2=caseProg(c2);
-  function row(l,x,y,d){return'<tr><td>'+l+'</td><td>'+x+'</td><td>'+y+'</td><td>'+d+'</td></tr>'}
-  $('#t-cases').innerHTML='<div class="card"><h3>Compare cases</h3><label>Journey part</label><select data-c="cmp">'+c1.parts.map(function(p,i){return'<option value="'+i+'"'+(i===pi?' selected':'')+'>'+esc(p.title)+'</option>'}).join('')+'</select>'
-   +'<table style="margin-top:8px"><tr><th>Information</th><th>Case 1</th><th>Case 2</th><th>Difference</th></tr>'
-   +row('Scheduled departure',fmt(a.schedDep),fmt(b.schedDep),diffTxt(a.schedDep,b.schedDep))
-   +row('Actual departure',fmt(a.actDep),fmt(b.actDep),diffTxt(a.actDep,b.actDep))
-   +row('Scheduled destination arrival',fmt(a.schedArr),fmt(b.schedArr),diffTxt(a.schedArr,b.schedArr))
-   +row('Estimated destination arrival',a.estArr!=null?fmt(a.estArr):'Unavailable',b.estArr!=null?fmt(b.estArr):'Unavailable',diffTxt(a.estArr,b.estArr))
-   +row('Delay / time saved',delayTxt(a.delay),delayTxt(b.delay),(a.delay!=null&&b.delay!=null)?(a.delay===b.delay?'Same':'Case 2 '+(b.delay<a.delay?'better':'worse')+' by '+hm(Math.abs(b.delay-a.delay)/6e4)):'n/a')
-   +row('Part progress',a.pct+'%',b.pct+'%',(b.pct-a.pct)+' pts')
-   +row('All parts progress',o1+'%',o2+'%',(o2-o1)+' pts')+'</table></div>'
-   +'<div class="card"><h3>Case names</h3><label>Case 1</label><input data-c="n1" value="'+esc(c1.name)+'" maxlength="40"><label>Case 2</label><input data-c="n2" value="'+esc(c2.name)+'" maxlength="40"></div>'
-   +'<div class="card"><h3>Reset a whole case</h3><p class="sm mu">Restores the factory schedule and clears actual times for every part of that case. Its event log is kept. The other case is never touched.</p><div class="row"><button class="btn d" style="flex:1" data-a="resetCase" data-c="c1">Reset Case 1</button><button class="btn d" style="flex:1" data-a="resetCase" data-c="c2">Reset Case 2</button></div></div>'
-   +'<div class="card"><h3>Backup</h3><p class="sm mu">Data is stored only in this browser. Export a backup regularly.</p><button class="btn w" data-a="export">Export backup (JSON)</button><button class="btn w" style="margin-top:8px" data-a="import">Import backup (JSON)</button></div>'
-   +'<p class="sm mu">Map coordinates for towns are approximate town centres, not charger locations. Edit a stop to enter exact latitude/longitude.</p>';
-}
-function renderAll(){renderHead();renderGps();renderDash();renderStops();renderLog();renderCases();updateMap()}
-
-/* ---------- map ---------- */
-function initMap(){
-  var el=$('#map');
-  if(typeof L==='undefined'){el.innerHTML='<div class="mapmsg">Map library could not load (you may be offline). Journey tracking works without the map.</div>';return}
-  try{
-    map=L.map('map').setView([15.5,77.5],6);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
-    layer=L.layerGroup().addTo(map);
-  }catch(e){map=null;el.innerHTML='<div class="mapmsg">Map could not start.</div>'}
-}
-function updateMap(){
-  if(!map||!layer)return;
-  layer.clearLayers();
-  var p=curPart(),pts=[];
-  p.stops.forEach(function(s){
-    if(s.lat==null||s.lng==null)return;
-    pts.push([s.lat,s.lng]);
-    L.circleMarker([s.lat,s.lng],{radius:8,color:'#fff',weight:2,fillColor:COLORS[s.type]||'#777',fillOpacity:1}).bindTooltip(s.name+(s.approx?' (approx.)':''),{permanent:false}).addTo(layer);
+function late(d){const a=Math.abs(d);return a<=2?"on time":(a>=60?hm(a):a+" min")+(d>0?" late":" early")}
+function calc(){
+  const L=legs(),N=names(),buf=+$("buf").value||0;let km=0,dr=0;
+  L.forEach((l,i)=>{
+    const arr=mins(l.dep)+mins(l.drive);km+=l.km;dr+=mins(l.drive);
+    $("a"+(i+1)).textContent=clk(arr);$("ad"+(i+1)).textContent=dt(l.date,Math.floor(arr/1440));
+    const h=$("h"+(i+1)),n=L[i+1];
+    if(!n){h.className="halt";h.textContent="Destination"}
+    else if(n.date===l.date){const gap=mins(n.dep)-arr;
+      if(gap<0){h.className="halt bad";h.textContent="Next leg leaves before arrival"}
+      else if(gap<buf){h.className="halt bad";h.textContent="Charging halt "+hm(gap)+", short by "+hm(buf-gap)}
+      else{h.className="halt";h.textContent="Charging halt "+hm(gap)}
+    }else{h.className="halt";h.textContent="Overnight stop"}
   });
-  if(pts.length>1)L.polyline(pts,{color:'#0b6b4d',weight:3,dashArray:'6 8',opacity:.7}).addTo(layer);
-  var key=S.active+p.id;
-  if(pts.length&&key!==fitKey){fitKey=key;try{map.fitBounds(pts,{padding:[24,24]})}catch(e){}}
-  updateGpsMarker(false);
+  $("h0").textContent="Start";
+  N.forEach((n,i)=>{
+    const a=ST.actual[pt+"|"+n],x=$("x"+i);let t="",bad=false;
+    if(a&&a.arr){let s="Arrived "+tclock(a.arr);
+      if(i>0){const pl=new Date(L[i-1].date+"T00:00:00").getTime()+(mins(L[i-1].dep)+mins(L[i-1].drive))*60000,d=Math.round((a.arr-pl)/60000);s+=", "+late(d);bad=d>2}
+      if(a.dep)s+=", left "+tclock(a.dep);else if(tr.open&&tr.open.key===pt+"|"+n)s+=", still here";
+      t=s}else if(a&&a.dep)t="Left "+tclock(a.dep);
+    x.textContent=t;x.className="act"+(bad?" late":"");
+  });
+  $("sum").innerHTML=`<span><b>${km} km</b> over ${L.length} legs</span><span><b>${hm(dr)}</b> driving</span>`;
 }
-function updateGpsMarker(follow){
-  if(!map||!G.fix)return;
-  var ll=[G.fix.lat,G.fix.lng];
-  if(!gpsMk){gpsMk=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(map);gpsCircle=L.circle(ll,{radius:G.fix.acc,color:'#1a73e8',weight:1,fillOpacity:.1}).addTo(map)}
-  else{gpsMk.setLatLng(ll);gpsCircle.setLatLng(ll);gpsCircle.setRadius(G.fix.acc)}
-  if(follow&&S.settings.follow)map.setView(ll,Math.max(map.getZoom(),13));
+/* map */
+function proj(P){
+  const la=P.map(p=>p[0]),lo=P.map(p=>p[1]),a=Math.min(...la),b=Math.max(...la),c=Math.min(...lo),d=Math.max(...lo);
+  const k=Math.cos((a+b)/2*Math.PI/180),sc=Math.min(230/Math.max((d-c)*k,.01),230/Math.max(b-a,.01));
+  const ox=(320-(d-c)*k*sc)/2,oy=(300-(b-a)*sc)/2;return ll=>[ox+(ll[1]-c)*k*sc,oy+(b-ll[0])*sc];
 }
-
-/* ---------- actions ---------- */
-function confirmEvent(sid,k){
-  var C=cur(),p=curPart(),s=p.stops.find(function(x){return x.id===sid});if(!s)return;
-  var a=getAct(C,p),rec=a[sid]||{};
-  if(rec[k]){toast('Already recorded. Use Correct to change it.');return}
-  var label=k==='arr'?'arrival':'departure';
-  modal({title:'Confirm '+label,html:'<p class="big">'+esc(s.name)+'</p><p>You are confirming <b>'+label+'</b> for <b>'+esc(C.name)+'</b> · '+esc(p.title)+'.</p><p class="sm mu">The time is taken from your device when you press Confirm. GPS is '+(G.fix?'available (±'+Math.round(G.fix.acc)+' m).':'not available now; the app will try once, otherwise the time is saved without a location.')+'</p>',
-   btns:[{t:'Cancel'},{t:'Confirm '+label,c:'p',f:async function(){
-     var ts=Date.now(),fx=await getFix();
-     var act=getAct(C,p);if(!act[sid])act[sid]={};
-     if(act[sid][k]){toast('Already recorded');return true}
-     act[sid][k]={ts:ts,lat:fx?fx.lat:null,lng:fx?fx.lng:null,acc:fx?fx.acc:null};
-     var i=p.stops.indexOf(s);
-     addLog(C,{part:p,stop:s.name,type:k==='arr'?'Arrival confirmed':'Departure confirmed',fix:fx,ts:ts,notes:fx?'':'GPS location not captured'});
-     if(k==='dep'&&s.type==='start')addLog(C,{part:p,stop:s.name,type:'Journey started',fix:fx,ts:ts});
-     var ex=k==='arr'?{charging:'Charging started',rest:'Rest stop',meal:'Meal stop',overnight:'Overnight stay'}[s.type]:(s.type==='charging'?'Charging completed':null);
-     if(ex)addLog(C,{part:p,stop:s.name,type:ex,fix:fx,ts:ts});
-     save();renderAll();toast((k==='arr'?'Arrival':'Departure')+' saved'+(fx?'':' (location not captured)'));
-   }}]});
+function drawMap(){
+  const N=names(),P=N.map(n=>XY[n]);if(me)P.push([me.lat,me.lon]);
+  const f=proj(P),pts=N.map(n=>f(XY[n]));
+  let s=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach((p,i)=>{const r=p[0]<170;
+    s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--card)" stroke="var(--acc)" stroke-width="3"/><text x="${p[0]+(r?12:-12)}" y="${p[1]+4}" text-anchor="${r?"start":"end"}" font-size="12" font-weight="600" fill="var(--ink)">${esc(N[i])}</text>`});
+  if(me){const q=f([me.lat,me.lon]);s+=`<circle cx="${q[0]}" cy="${q[1]}" r="15" fill="var(--acc)" opacity=".2"/><circle cx="${q[0]}" cy="${q[1]}" r="6" fill="var(--acc)" stroke="#fff" stroke-width="2"/>`}
+  $("map").innerHTML=s;
+  document.querySelectorAll(".row[data-st]").forEach(r=>r.classList.toggle("near",!!me&&r.dataset.st===me.near));
 }
-function fixEvent(sid,k){
-  var C=cur(),p=curPart(),s=p.stops.find(function(x){return x.id===sid}),rec=s&&(C.act[p.id]||{})[sid];if(!rec||!rec[k])return;
-  var r=rec[k],label=k==='arr'?'arrival':'departure';
-  modal({title:'Correct '+label+' – '+s.name,html:'<label>Actual '+label+' time</label><input type="datetime-local" name="t" value="'+loc(r.ts)+'"><label>Reason / note</label><input name="n" maxlength="200" placeholder="Optional">',
-   btns:[{t:'Cancel'},{t:'Remove record',c:'d',f:function(){var n=mv('n');delete rec[k];addLog(C,{part:p,stop:s.name,type:'Correction',notes:'Removed recorded '+label+' ('+fmt(r.ts)+'). '+n});save();renderAll()}},
-   {t:'Save',c:'p',f:function(){var t=dtv(mv('t'));if(t==null||isNaN(t)){toast('Enter a valid date and time');return false}
-     var old=r.ts;r.ts=t;addLog(C,{part:p,stop:s.name,type:'Correction',notes:label+' changed '+fmt(old)+' → '+fmt(t)+'. '+mv('n')});save();renderAll()}}]});
+function setMe(c,silent){
+  let best=null,bd=1e9;names().forEach(n=>{const d=haversine(c,XY[n]);if(d<bd){bd=d;best=n}});
+  me={lat:c[0],lon:c[1],near:bd<=10?best:null};
+  if(!silent)$("locmsg").textContent=(tr.open?"Stopped since "+tclock(tr.open.start)+". ":"")+"Nearest stop: "+best+", "+Math.round(bd)+" km away.";
+  drawMap();
 }
-function stopForm(s,isNew,p){
-  var first=p.stops[0]===s&&!isNew,lastS=p.stops[p.stops.length-1]===s&&!isNew;
-  function f(l,n,t,v,x){return'<label>'+l+'</label><input name="'+n+'" type="'+t+'" value="'+esc(v==null?'':v)+'" '+(x||'')+'>'}
-  var opts=Object.keys(TYPES).filter(function(k){return k!=='start'&&k!=='destination'}).map(function(k){return'<option value="'+k+'"'+(s.type===k?' selected':'')+'>'+TYPES[k]+'</option>'}).join('');
-  var C=cur();
-  modal({title:isNew?'Add stop':'Edit stop',html:f('Stop name','name','text',s.name,'maxlength="60"')
-   +'<label>Stop type</label>'+((first||lastS)?'<input value="'+TYPES[s.type]+'" disabled>':'<select name="type">'+opts+'</select>')
-   +f('Distance from previous stop (km)','dist','number',s.dist,'min="0" step="any"')+f('Driving duration from previous stop (minutes)','drive','number',s.drive,'min="0" step="any"')
-   +f('Scheduled arrival','arr','datetime-local',loc(s.arr))+f('Scheduled departure','dep','datetime-local',loc(s.dep))
-   +f('Charging / rest duration (minutes)','stay','number',s.stay,'min="0" step="any"')
-   +f('Latitude','lat','number',s.lat,'min="-90" max="90" step="any"')+f('Longitude','lng','number',s.lng,'min="-180" max="180" step="any"')
-   +'<button class="btn s" style="margin-top:6px" data-a="useGps">Use current GPS for coordinates</button>'
-   +'<label class="ck"><input type="checkbox" name="prov"'+(s.prov?' checked':'')+'> Provisional timing (not verified)</label>',
-   btns:[{t:'Cancel'},{t:isNew?'Add stop':'Save',c:'p',f:function(){
-     var name=mv('name').trim();if(!name){toast('Stop name is required');return false}
-     var d={dist:num(mv('dist')),drive:num(mv('drive')),stay:num(mv('stay')),lat:num(mv('lat')),lng:num(mv('lng')),arr:dtv(mv('arr')),dep:dtv(mv('dep'))};
-     for(var k in d){if(typeof d[k]==='number'&&isNaN(d[k])){toast('Check the '+k+' field');return false}}
-     if(d.lat!=null&&(d.lat<-90||d.lat>90)||d.lng!=null&&(d.lng<-180||d.lng>180)){toast('Latitude/longitude out of range');return false}
-     if(d.lat==null!==(d.lng==null)){toast('Enter both latitude and longitude, or leave both empty');return false}
-     if(d.dist!=null&&d.dist<0||d.drive!=null&&d.drive<0||d.stay!=null&&d.stay<0){toast('Values cannot be negative');return false}
-     var type=(first||lastS)?s.type:mv('type');
-     if(d.arr!=null&&d.dep!=null&&d.stay!==s.stay&&d.dep===s.dep&&type!=='overnight'&&!isNew)d.dep=d.arr+(d.stay||0)*6e4;
-     else if(d.arr!=null&&d.dep!=null&&d.dep<d.arr){toast('Departure cannot be before arrival');return false}
-     else if(d.arr!=null&&d.dep!=null)d.stay=Math.round((d.dep-d.arr)/6e4);
-     if(d.stay==null)d.stay=0;
-     var changed=['name','type','dist','drive','arr','dep','stay','lat','lng'].filter(function(k){var nv=k==='name'?name:(k==='type'?type:d[k]);return nv!==s[k]});
-     var coordChanged=d.lat!==s.lat||d.lng!==s.lng;
-     Object.assign(s,d,{name:name,type:type,prov:!!mv('prov')});
-     if(coordChanged)s.approx=false;
-     if(d.lat==null)s.approx=false;
-     if(isNew){p.stops.splice(p.stops.length-1,0,s);addLog(C,{part:p,stop:s.name,type:'Stop added',notes:'Added '+TYPES[s.type]+' stop'})}
-     else addLog(C,{part:p,stop:s.name,type:'Schedule edit',notes:changed.length?'Changed: '+changed.join(', '):'Saved without changes'});
-     save();renderAll();
-   }}]});
-}
-function delStop(sid){
-  var C=cur(),p=curPart(),i=p.stops.findIndex(function(x){return x.id===sid});
-  if(i<=0||i>=p.stops.length-1){toast('Start and destination cannot be removed');return}
-  var s=p.stops[i],has=(C.act[p.id]||{})[sid];
-  ask('Remove stop?','Remove <b>'+esc(s.name)+'</b> from '+esc(C.name)+' · '+esc(p.title)+'?'+(has?' Its recorded arrival/departure times will be deleted from the schedule (the event log keeps them).':''),'Remove',function(){
-    p.stops.splice(i,1);if(C.act[p.id])delete C.act[p.id][sid];addLog(C,{part:p,stop:s.name,type:'Stop removed'});save();renderAll()},true);
-}
-function moveStop(sid,dir){
-  var C=cur(),p=curPart(),i=p.stops.findIndex(function(x){return x.id===sid}),j=i+dir;
-  if(i<1||j<1||i>p.stops.length-2||j>p.stops.length-2)return;
-  var t=p.stops[i];p.stops[i]=p.stops[j];p.stops[j]=t;addLog(C,{part:p,stop:t.name,type:'Schedule edit',notes:'Moved '+(dir<0?'up':'down')});save();renderAll();
-}
-function resetPart(){
-  var C=cur(),p=curPart();
-  ask('Reset to original schedule?','This resets <b>only</b> '+esc(p.title)+' in <b>'+esc(C.name)+'</b>: original stops and times are restored and actual arrival/departure records for this part are cleared. The event log, other parts and the other case are not changed.','Reset this part',function(){
-    p.stops=clone(C.orig[p.id]||p.stops);C.act[p.id]={};addLog(C,{part:p,type:'Schedule reset',notes:'Part reset to original schedule'});save();renderAll();toast('Part reset')},true);
-}
-function resetCase(k){
-  var C=S.cases[k];
-  ask('Reset '+esc(C.name)+'?','All parts of <b>'+esc(C.name)+'</b> return to the original schedule and all of its actual times are cleared. Its event log is kept. The other case is not changed.','Reset case',function(){
-    var f=defaultCase(C.name);C.parts=f.parts;C.orig=f.orig;C.act={};C.active=0;addLog(C,{part:C.parts[0],type:'Schedule reset',notes:'Entire case reset'});save();renderAll();toast('Case reset')},true);
-}
-function addNote(){
-  var t=$('#noteTx'),v=t.value.trim();if(!v){toast('Type a note first');return}
-  var C=cur();addLog(C,{type:'Manual note',notes:v,fix:recentFix()});save();t.value='';renderLog();toast('Note saved');
-}
-function csvExport(){
-  var rows=filteredLog(),q=function(v){return'"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
-  var out=[['Timestamp','Case','Journey part','Stop','Event type','Latitude','Longitude','GPS accuracy (m)','Notes']];
-  rows.forEach(function(e){out.push([new Date(e.ts).toISOString(),e.caseName,e.part,e.stop,e.type,e.lat==null?'':e.lat,e.lng==null?'':e.lng,e.acc==null?'':Math.round(e.acc),e.notes])});
-  download('curvv-journey-log.csv','\ufeff'+out.map(function(r){return r.map(q).join(',')}).join('\r\n'),'text/csv;charset=utf-8');
-}
-function importFile(file){
-  var rd=new FileReader();
-  rd.onload=function(){
-    var d;try{d=JSON.parse(rd.result);if(d&&d.data&&d.app==='curvv-tracker')d=d.data}catch(e){toast('That file is not valid JSON');return}
-    if(!valid(d)){toast('That file is not a valid tracker backup');return}
-    ask('Replace all data?','Importing replaces <b>all</b> current data (both cases, logs and settings) with the backup. Export a backup first if unsure.','Replace data',function(){S=normalize(d);save();renderAll();toast('Backup imported')},true);
-  };
-  rd.onerror=function(){toast('Could not read the file')};
-  rd.readAsText(file);
-}
-
-/* ---------- events ---------- */
-var ui={tab:'drive',cmp:0,lf:{c:'all',p:'all',t:'all'}};
-function showTab(t){
-  ui.tab=t;['drive','stops','log','cases'].forEach(function(k){$('#t-'+k).hidden=k!==t});
-  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
-  if(t==='drive'&&map)setTimeout(function(){map.invalidateSize()},60);
-  window.scrollTo(0,0);
-}
-var H={
-  tab:function(d){showTab(d.t)},
-  case:function(d){S.active=d.c;save();renderAll();toast('Loaded '+cur().name)},
-  gpsStart:gpsStart,gpsStop:gpsStop,
-  conf:function(d){confirmEvent(d.id,d.k)},fix:function(d){fixEvent(d.id,d.k)},
-  edit:function(d){var p=curPart(),s=p.stops.find(function(x){return x.id===d.id});if(s)stopForm(s,false,p)},
-  add:function(){stopForm(S_('','charging',{approx:false}),true,curPart())},
-  del:function(d){delStop(d.id)},up:function(d){moveStop(d.id,-1)},down:function(d){moveStop(d.id,1)},
-  resetPart:resetPart,resetCase:function(d){resetCase(d.c)},
-  note:addNote,csv:csvExport,
-  export:function(){download('curvv-tracker-backup-'+loc(Date.now()).replace(/[:T]/g,'-')+'.json',JSON.stringify({app:'curvv-tracker',version:1,exportedAt:new Date().toISOString(),data:S},null,1),'application/json')},
-  import:function(){$('#impfile').value='';$('#impfile').click()},
-  useGps:function(){var f=recentFix();if(!f){toast('GPS position not available – start GPS first or type coordinates');return}$('#mbox [name="lat"]').value=f.lat;$('#mbox [name="lng"]').value=f.lng;toast('Current GPS filled in')},
-  mb:function(d,b){
-    var x=mbtns[+d.i];if(!x)return;
-    if(!x.f){closeModal();return}
-    var all=document.querySelectorAll('#mbox .mb .btn');all.forEach(function(e){e.disabled=true});
-    Promise.resolve().then(x.f).then(function(r){if(r===false){all.forEach(function(e){e.disabled=false})}else closeModal()},function(err){console.error(err);toast('Something went wrong');all.forEach(function(e){e.disabled=false})});
-  }
+$("loc").onclick=()=>{
+  if(!navigator.geolocation){$("locmsg").textContent="Location isn’t available in this browser.";return}
+  $("locmsg").textContent="Finding your location…";
+  navigator.geolocation.getCurrentPosition(p=>setMe([p.coords.latitude,p.coords.longitude]),()=>{$("locmsg").textContent="Couldn’t get your location. Allow location access, or open the page in a full browser tab."},{timeout:10000});
 };
-document.addEventListener('click',function(e){
-  if(e.target===$('#modal')){closeModal();return}
-  var b=e.target.closest('[data-a]');if(!b||b.disabled)return;
-  var fn=H[b.dataset.a];if(fn)fn(b.dataset,b);
-});
-document.addEventListener('change',function(e){
-  var el=e.target,c=el.dataset&&el.dataset.c;if(!c)return;
-  var C=cur();
-  if(c==='part'){C.active=+el.value;save();renderAll()}
-  else if(c==='follow'){S.settings.follow=el.checked;save();if(el.checked&&G.fix&&map)map.setView([G.fix.lat,G.fix.lng],Math.max(map.getZoom(),13))}
-  else if(c==='cmp'){ui.cmp=+el.value;renderCases()}
-  else if(c==='lfc'){ui.lf.c=el.value;renderLog()}
-  else if(c==='lfp'){ui.lf.p=el.value;renderLog()}
-  else if(c==='lft'){ui.lf.t=el.value;renderLog()}
-  else if(c==='n1'||c==='n2'){var K=S.cases[c==='n1'?'c1':'c2'];K.name=el.value.trim()||(c==='n1'?'Case 1':'Case 2');save();renderAll()}
-});
-$('#impfile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(f)importFile(f)});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
-function net(){$('#net').hidden=navigator.onLine!==false}
-window.addEventListener('online',net);window.addEventListener('offline',net);
-
-/* ---------- start ---------- */
-function tick(){$('#clock').textContent=fmtS(Date.now())}
-tick();setInterval(tick,1000);
-setInterval(function(){if(ui.tab==='drive'&&$('#modal').hidden)renderDash()},20000);
-net();initMap();renderAll();
-window.__tracker={get S(){return S},compute:compute,status:status,confirmEvent:confirmEvent,defaultState:defaultState};
-})();
+/* auto logging */
+function findStation(c){
+  let best=null;
+  for(const part in ST.S){const L=ST.S[part],N=namesOf(L);
+    N.forEach((n,i)=>{const d=haversine(c,XY[n]);if(d<=1.5){const date=i<L.length?L[i].date:L[i-1].date,diff=Math.abs(new Date(date+"T12:00:00")-Date.now());
+      if(!best||diff<best.diff||(diff===best.diff&&d<best.d))best={key:part+"|"+n,name:n,diff,d}}})}
+  return best;
+}
+function openStop(t0,c){
+  const f=findStation(c),e={id:t0,start:t0,end:null,lat:c[0],lon:c[1],place:f?f.name:"Roadside stop",key:f?f.key:null};
+  ST.log.unshift(e);tr.open=e;
+  if(f)ST.actual[f.key]=Object.assign(ST.actual[f.key]||{},{arr:t0});
+  save();calc();$("locmsg").textContent="Stop logged at "+e.place+" from "+tclock(t0)+".";
+}
+function closeStop(t){
+  const e=tr.open;e.end=t;if(e.key&&ST.actual[e.key])ST.actual[e.key].dep=t;
+  tr.open=null;save();calc();$("locmsg").textContent="Moving again. Stop at "+e.place+" lasted "+hm(Math.round((t-e.start)/60000))+".";
+}
+function onFix(p){
+  const c=[p.coords.latitude,p.coords.longitude],now=Date.now(),sp=p.coords.speed;tr.last=c;setMe(c,true);
+  if(!tr.anchor){tr.anchor=c;tr.anchorT=now;return}
+  const d=haversine(tr.anchor,c)*1000;
+  if((sp!=null&&sp>2.5)||d>100){if(tr.open)closeStop(now);tr.anchor=c;tr.anchorT=now}
+  else if(!tr.open&&now-tr.anchorT>=STOP_MS)openStop(tr.anchorT,c);
+}
+function setTrack(on){
+  ST.tracking=on;save();$("trk").setAttribute("aria-pressed",on);
+  if(on){
+    if(!navigator.geolocation){$("locmsg").textContent="Location isn’t available in this browser.";ST.tracking=false;$("trk").setAttribute("aria-pressed",false);return}
+    $("locmsg").textContent="Watching for stops. Keep this page open and the screen on.";
+    watch=navigator.geolocation.watchPosition(onFix,()=>{$("locmsg").textContent="Couldn’t read your location. Allow location access, or open the page in a full browser tab."},{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+  }else{if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;if(tr.open)closeStop(Date.now());tr.anchor=null;$("locmsg").textContent="Auto log is off."}
+}
+$("trk").onclick=()=>setTrack(!ST.tracking);
+setInterval(()=>{if(ST.tracking&&tr.anchor&&!tr.open&&tr.last&&Date.now()-tr.anchorT>=STOP_MS)openStop(tr.anchorT,tr.last)},30000);
+/* hidden menu and sheets */
+const ov=$("ov"),sh=$("sheet");
+const openSheet=h=>{sh.innerHTML=h;ov.classList.add("on")};
+const closeSheet=()=>ov.classList.remove("on");
+ov.onclick=e=>{if(e.target===ov)closeSheet()};document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+$("more").onclick=sheetMenu;
+function sheetMenu(){
+  openSheet(`<h3>Options</h3><button class="mi" id="m1">Add a stop</button><button class="mi" id="m2">Trip log <span>${ST.log.length}</span></button><button class="mi" id="m3">Remove an added stop</button><button class="mi" id="m4" style="color:var(--bad)">Reset plan and log</button><div class="btns"><button class="btn" id="mx">Close</button></div>`);
+  $("m1").onclick=sheetAdd;$("m2").onclick=sheetLog;$("m3").onclick=sheetRemove;$("mx").onclick=closeSheet;
+  $("m4").onclick=()=>{ST=DEF();rebuildXY();save();me=null;tr.open=null;closeSheet();build()};
+}
+function sheetLog(){
+  const rows=ST.log.map(e=>`<div class="lg"><b>${esc(e.place)}</b><small>${new Date(e.start).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}, ${tclock(e.start)} to ${e.end?tclock(e.end)+", "+hm(Math.round((e.end-e.start)/60000)):"still stopped"}</small></div>`).join("")||`<p style="color:var(--mute)">No stops logged yet. Turn on Auto log stops and drive.</p>`;
+  openSheet(`<h3>Trip log</h3>${rows}<div class="btns"><button class="btn" id="lc">Clear log</button><button class="btn p" id="lb">Back</button></div>`);
+  $("lb").onclick=sheetMenu;$("lc").onclick=()=>{ST.log=[];ST.actual={};save();calc();sheetLog()};
+}
+function sheetRemove(){
+  const L=legs(),ix=L.map((l,i)=>l.addedTo?i:-1).filter(i=>i>=0);
+  const rows=ix.map(i=>`<div class="lg"><button class="rm" data-i="${i}">Remove</button><b>${esc(L[i].to)}</b></div>`).join("")||`<p style="color:var(--mute)">No added stops in ${pt}.</p>`;
+  openSheet(`<h3>Added stops</h3>${rows}<div class="btns"><button class="btn p" id="lb">Back</button></div>`);
+  $("lb").onclick=sheetMenu;
+  sh.querySelectorAll(".rm").forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.i;
+    if(k===L.length-1)L.pop();
+    else{const A=L[k],B=L[k+1];L.splice(k,2,{from:A.from,to:B.to,km:A.km+B.km,drive:pm(mins(A.drive)+mins(B.drive)),date:A.date,dep:A.dep,addedTo:B.addedTo});}
+    save();build();sheetRemove()});
+}
+function sheetAdd(){
+  const L=legs(),N=names(),n=N.length;let touched=false,pc=null;
+  const opts=`<option value="end">At the end, after ${esc(N[n-1])}</option>`+N.slice(0,n-1).map((x,i)=>`<option value="${i}">Between ${esc(x)} and ${esc(N[i+1])}</option>`).join("");
+  openSheet(`<h3>Add a stop to ${pt}</h3>
+  <label>Stop name<input id="f-name" placeholder="e.g. Hosur charging point"></label>
+  <label>Where<select id="f-pos">${opts}</select></label>
+  <div class="two"><label>Km from previous stop<input id="f-km" type="number" min="1"></label><label>Driving time<input id="f-dr" type="time" value="01:00"></label></div>
+  <div class="two" id="f-nb" hidden><label>Km to next stop<input id="f-km2" type="number" min="1"></label><label>Driving time to next<input id="f-dr2" type="time" value="01:00"></label></div>
+  <label id="f-dl">Departs<input id="f-dep" type="time"></label>
+  <div class="err" id="f-err"></div>
+  <div class="btns"><button class="btn" id="f-loc">Use my location</button><button class="btn" id="f-back">Back</button><button class="btn p" id="f-add">Add</button></div>`);
+  const upd=()=>{
+    const pos=$("f-pos").value;$("f-nb").hidden=pos==="end";
+    $("f-dl").firstChild.textContent=pos==="end"?"Leaves "+N[n-1]+" at":"Leaves the new stop at";
+    if(!touched&&$("f-dr").value){let arr;
+      if(pos==="end"){const l=L[L.length-1];arr=mins(l.dep)+mins(l.drive)+(+$("buf").value||60)}
+      else{arr=mins(L[+pos].dep)+mins($("f-dr").value)+(+$("buf").value||60)}
+      $("f-dep").value=clk(arr)}
+  };
+  $("f-pos").onchange=()=>{touched=false;upd()};$("f-dr").oninput=upd;$("f-dep").oninput=()=>{touched=true};upd();
+  $("f-back").onclick=sheetMenu;
+  $("f-loc").onclick=()=>{if(!navigator.geolocation){$("f-err").textContent="Location isn’t available here.";return}
+    navigator.geolocation.getCurrentPosition(p=>{pc=[p.coords.latitude,p.coords.longitude];$("f-err").style.color="var(--ok)";$("f-err").textContent="Using your current location for the map."},()=>{$("f-err").style.color="var(--bad)";$("f-err").textContent="Couldn’t get your location."},{timeout:10000})};
+  $("f-add").onclick=()=>{
+    const E=m=>{$("f-err").style.color="var(--bad)";$("f-err").textContent=m};
+    const name=$("f-name").value.trim(),pos=$("f-pos").value,kmA=+$("f-km").value,drA=$("f-dr").value,dep=$("f-dep").value;
+    if(!name)return E("Enter a stop name.");if(XY[name])return E("A stop with that name already exists.");
+    if(!(kmA>0))return E("Enter the distance in km.");if(!drA||mins(drA)===0)return E("Enter the driving time.");if(!dep)return E("Enter the departure time.");
+    let c=pc;
+    if(pos==="end"){
+      const last=L[L.length-1],arr=mins(last.dep)+mins(last.drive);
+      if(!c){const a=XY[N[n-2]],b=XY[N[n-1]],dl=b[0]-a[0],dn=b[1]-a[1],m=Math.hypot(dl,dn)||1;c=[b[0]+dl/m*kmA/111,b[1]+dn/m*kmA/111]}
+      L.push({from:N[n-1],to:name,km:kmA,drive:pad(drA),date:addDays(last.date,Math.floor(arr/1440)+(mins(dep)<arr%1440?1:0)),dep,addedTo:true});
+    }else{
+      const i=+pos,old=L[i],kmB=+$("f-km2").value,drB=$("f-dr2").value;
+      if(!(kmB>0))return E("Enter the km to the next stop.");if(!drB||mins(drB)===0)return E("Enter the driving time to the next stop.");
+      const arrA=mins(old.dep)+mins(drA);
+      if(!c){const a=XY[old.from],b=XY[old.to],r=kmA/(kmA+kmB);c=[a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r]}
+      L.splice(i,1,{from:old.from,to:name,km:kmA,drive:pad(drA),date:old.date,dep:old.dep,addedTo:true},{from:name,to:old.to,km:kmB,drive:pad(drB),date:addDays(old.date,Math.floor(arrA/1440)+(mins(dep)<arrA%1440?1:0)),dep,addedTo:old.addedTo});
+    }
+    ST.xy[name]=c;XY[name]=c;save();closeSheet();build();
+  };
+}
+/* tabs and start */
+function setPart(p){pt=p;$("p1").setAttribute("aria-pressed",p==="Part 1");$("p2").setAttribute("aria-pressed",p==="Part 2");build();if(me)setMe([me.lat,me.lon],true)}
+$("p1").onclick=()=>setPart("Part 1");$("p2").onclick=()=>setPart("Part 2");$("buf").oninput=calc;
+build();if(ST.tracking)setTrack(true);
 </script>
 </body>
 </html>
