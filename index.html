@@ -3,269 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07111f">
-<title>Curvv.ev · Live Trip</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<meta name="theme-color" content="#101923">
+<title>Curvv.ev Journey Tracker</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{color-scheme:dark;--bg:#07111f;--card:#101d2d;--line:#26384d;--muted:#9aadc2;--white:#f5f8fc;--mint:#66dfc7;--amber:#ffd078}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-.brand{font-size:12px;color:var(--muted)}.brand b{display:block;color:var(--white);font-size:16px}.clock{text-align:right;font-size:13px;font-weight:750}.clock small{display:block;color:var(--muted);font-size:10px;font-weight:500}
-main{max-width:1000px;margin:auto;padding:12px;display:grid;gap:10px}
-.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.info{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px;min-width:0}
-.label{color:var(--muted);font-size:11px;font-weight:650}.big{font-size:clamp(24px,6vw,38px);font-weight:850;letter-spacing:-1px;margin-top:4px;line-height:1.1}.small{color:var(--muted);font-size:11px;margin-top:5px;overflow-wrap:anywhere}
-#map{height:min(54vh,520px);min-height:290px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:#dce5ec}
-.controls{display:flex;gap:9px}.controls button{flex:1}
-button{border:0;border-radius:12px;padding:14px 12px;font-size:14px;font-weight:800;background:#20334a;color:var(--white);cursor:pointer}
-button.primary{background:var(--mint);color:#06221d}button:disabled{opacity:.55}
-.status{font-size:11px;color:var(--muted);text-align:center;min-height:16px;line-height:1.4}
-details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-summary{font-size:12px;font-weight:750;cursor:pointer;color:var(--muted)}
-.edit{display:grid;gap:9px;margin-top:12px}.edit label{font-size:11px;color:var(--muted)}input,select{width:100%;padding:11px;background:#07111f;color:white;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hint{font-size:10px;line-height:1.5;color:var(--muted)}
-footer{text-align:center;padding:3px 14px 16px;font-size:10px;color:var(--muted)}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#102036;color:#fff}
-@media(min-width:760px){main{padding:18px}.hero{grid-template-columns:1fr 1fr}.big{font-size:34px}#map{height:56vh}}
+:root{--bg:#101923;--panel:#192635;--panel2:#223447;--text:#f4f7fb;--muted:#a9b8c8;--line:#314457;--green:#20a36b;--blue:#3c91e6;--amber:#e6a23c;--red:#d95d5d}
+*{box-sizing:border-box}body{margin:0;background:#0c141d;color:var(--text);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:16px 16px 12px;background:#101923;position:sticky;top:0;z-index:500;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-weight:800;letter-spacing:.08em;font-size:15px}.pill{font-size:12px;padding:5px 9px;border-radius:99px;background:#293b4e;color:#d7e4f1}.pill.ok{background:#124b37;color:#bdf5d9}.sub{color:var(--muted);font-size:12px;margin-top:8px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;background:#101923;position:sticky;top:68px;z-index:490}
+nav button{background:#1c2b3a;color:#bdcbd8;border:0;border-radius:10px;padding:10px 2px;font-size:12px}nav button.active{background:#eaf2fa;color:#14202b;font-weight:800}
+main{max-width:850px;margin:auto;padding:12px 12px 36px}.screen{display:none}.screen.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.clock{font-size:36px;font-weight:800;letter-spacing:-1px;margin:4px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:var(--panel2);border-radius:13px;padding:12px;min-width:0}.metric strong{display:block;font-size:20px;margin-top:4px}.metric small{color:var(--muted);font-size:11px}
+h2{font-size:18px;margin:2px 0 12px}h3{font-size:15px;margin:0 0 7px}button,.btn{cursor:pointer;border:0;border-radius:12px;padding:13px 14px;font-weight:750;font-size:14px;background:#eaf2fa;color:#14202b}
+button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--green);color:white}.secondary{background:#2b4054;color:#f4f7fb}.outline{background:transparent;color:#e5edf5;border:1px solid #50657a}.warn{background:#674a20;color:#ffe3b2}.danger{background:#5b292d;color:#ffd8d8}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.full{width:100%;margin-top:8px}.map{height:270px;border-radius:13px;overflow:hidden;background:#253647}.stop{padding:12px 0;border-bottom:1px solid var(--line)}.stop:last-child{border:0}.status{font-size:11px;padding:4px 8px;border-radius:99px;background:#2b4054;color:#dce8f3}.status.done{background:#124b37;color:#bdf5d9}
+input,select,textarea{width:100%;background:#0f1a25;border:1px solid #43586c;color:#fff;padding:11px;border-radius:10px;font:inherit}label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.event{border-left:3px solid var(--blue);padding:8px 10px;margin:9px 0;background:#14212e;border-radius:0 9px 9px 0}.event b{display:block}.empty{color:var(--muted);padding:16px;text-align:center}
+dialog{background:#192635;color:white;border:1px solid #52677b;border-radius:18px;width:min(92vw,440px);padding:18px}dialog::backdrop{background:#000a}.modal-actions{display:flex;gap:8px;margin-top:14px}.modal-actions button{flex:1}
+.hidden{display:none!important}
+@media(min-width:700px){main{padding-top:18px}.map{height:390px}.clock{font-size:44px}}
 </style>
 </head>
 <body>
-<header>
- <div class="brand">TATA CURVV.ev <b>Hyderabad → Payyanur</b></div>
- <div class="clock"><span id="time">--:--</span><small id="date">IST</small></div>
-</header>
+<header><div class="top"><div class="brand">TATA CURVV.ev · JOURNEY</div><span id="gpsBadge" class="pill">GPS OFF</span></div><div class="sub" id="dateLine">INDIA STANDARD TIME · --</div></header>
+<nav>
+<button class="active" data-tab="drive">⌖ Drive</button><button data-tab="stops">⚡ Stops</button><button data-tab="log">▤ Journey log</button><button data-tab="cases">◫ Cases</button>
+</nav>
 <main>
- <section class="hero">
-  <div class="info"><div class="label" id="nextLabel">NEXT CHARGING STOP</div><div class="big" id="nextEta">--:--</div><div class="small" id="nextName">Waiting for GPS</div></div>
-  <div class="info"><div class="label">ARRIVAL AT PAYYANUR</div><div class="big" id="destEta">--:--</div><div class="small" id="destDistance">Live estimate · waiting for GPS</div></div>
- </section>
- <div id="map" aria-label="Live journey map"></div>
- <div class="controls"><button class="primary" id="gpsButton">▶ START LIVE GPS</button><button id="centerButton">◎ FOLLOW ME</button></div>
- <div class="status" id="status">GPS not started · Allow location permission when prompted</div>
- <details>
-  <summary>Charging stop settings</summary>
-  <div class="edit">
-   <div class="row">
-    <div><label for="chargeMin">Charging time per stop (min)</label><input id="chargeMin" type="number" min="0" max="300" step="5" inputmode="numeric"></div>
-    <div><label for="factor">Speed correction (1.00 = OSRM)</label><input id="factor" type="number" min="0.8" max="2" step="0.01" inputmode="decimal"></div>
-   </div>
-   <button id="saveCfg">SAVE TIMING</button>
-   <label for="stopChoice">Select charging stop</label><select id="stopChoice"></select>
-   <label for="stationName">Station name</label><input id="stationName" placeholder="Charging station name">
-   <label for="stationAddress">Search exact address</label><input id="stationAddress" placeholder="Station address or place name">
-   <div class="row"><button id="search">Find address</button><button id="pin">Pin on map</button></div>
-   <label for="coordinates">Latitude, longitude</label><input id="coordinates" placeholder="12.345678, 76.123456">
-   <button class="primary" id="save">SAVE STOP LOCATION</button>
-   <button id="resetTrip">RESET TRIP PROGRESS</button>
-   <div class="hint">To set a pin: tap “Pin on map”, then tap the exact charger location. Settings are saved on this device. A stop counts as reached within 300 m and as finished once you drive more than 800 m away. Use “Reset trip progress” before a new trip.</div>
+<section id="drive" class="screen active">
+ <div class="card">
+  <div class="row"><span class="tiny" id="casePart">CASE 1 · PART 1</span><span class="pill" id="journeyState">NOT STARTED</span></div>
+  <div class="clock" id="clock">--:--:--</div><div class="tiny">LIVE DEVICE TIME · IST</div>
+  <div class="grid" style="margin-top:14px">
+   <div class="metric"><small>NEXT STOP</small><strong id="nextStop">Kurnool</strong><small id="nextEta">Scheduled 5:30 AM</small></div>
+   <div class="metric"><small>DESTINATION ETA</small><strong id="destEta">--:--</strong><small id="destName">Payyanur · estimate</small></div>
   </div>
- </details>
+ </div>
+ <div class="card"><div class="row"><h2>Live map</h2><span class="tiny" id="coords">Waiting for GPS</span></div><div id="map" class="map"></div><div class="actions"><button class="primary" id="gpsStart">Start GPS</button><button class="secondary" id="gpsStop" disabled>Stop GPS</button></div></div>
+ <div class="card">
+  <div class="row"><div><h2 id="activeStopTitle">Next stop · Kurnool</h2><div class="tiny" id="scheduledLine">Scheduled arrival: 5:30 AM</div></div><span class="status" id="stopStatus">UPCOMING</span></div>
+  <button class="primary full" id="arriveBtn">📍 REACHED STOP · REGISTER TIME</button>
+  <div class="actions"><button class="secondary" id="departBtn">Start / record departure</button><button class="outline" id="resetBtn">↺ Reset schedule</button></div>
+  <div class="tiny" style="margin-top:9px">Arrival/departure confirmation records the device timestamp and GPS position when available. Confirmation is required before saving.</div>
+ </div>
+ <div class="card"><h2>Journey progress</h2><div id="progressList"></div></div>
+</section>
+<section id="stops" class="screen">
+ <div class="card"><div class="row"><h2>Stops & charging</h2><span class="pill">1 hour planned</span></div><div id="stopsList"></div></div>
+ <div class="card"><h2>Record an event</h2><div class="formgrid"><div><label>Event type</label><select id="eventType"><option>Rest started</option><option>Rest finished</option><option>Charging started</option><option>Charging finished</option><option>Meal stop</option><option>Manual note</option></select></div><div><label>At stop</label><select id="eventStop"></select></div></div><label>Note (optional)</label><input id="eventNote" placeholder="e.g. charging queue, food break"><button class="primary full" id="saveEvent">Save event with current time</button></div>
+ <div class="card"><h2>Edit active case schedule</h2><div class="tiny">Edit stop names and planned arrival/departure times. Changes are saved on this device.</div><div id="editStops"></div><button class="secondary full" id="addStop">＋ Add stop</button></div>
+</section>
+<section id="log" class="screen">
+ <div class="card"><div class="row"><h2>Journey log</h2><span class="pill" id="logCount">0 events</span></div><div class="tiny">Timestamped records are saved locally on this device. GPS coordinates are included when available.</div><div id="logList" class="empty">No events recorded yet.</div><div class="actions"><button class="secondary" id="exportLog">Export CSV</button><button class="outline" id="clearLog">Clear log</button></div></div>
+</section>
+<section id="cases" class="screen">
+ <div class="card"><h2>Choose journey case</h2><div class="tiny">Each case has its own schedule, progress and event log.</div><div class="actions"><button id="case1" class="primary">CASE 1</button><button id="case2" class="secondary">CASE 2</button></div><div id="caseDescription" class="tiny" style="margin-top:12px"></div></div>
+ <div class="card"><h2>Journey part</h2><select id="partSelect"><option value="1">Part 1 · Hyderabad → Payyanur</option><option value="2">Part 2 · Payyanur → Karunagappally</option><option value="3">Part 3 · Karunagappally → Hyderabad via Nasiyanur</option></select><div class="tiny" style="margin-top:8px">Part schedules are editable. Case 2 starts as a separate copy so you can enter its alternative timings without changing Case 1.</div></div>
+ <div class="card"><h2>Safety & data</h2><p class="tiny">GPS requires location permission and a secure connection (HTTPS or localhost). Map tiles and GPS need internet/device services. This prototype does not use live traffic. Keep the page open during the drive; background tracking is not guaranteed.</p><button class="warn full" id="resetCase">Reset this case's schedule & progress</button></div>
+</section>
 </main>
-<footer>For passenger use only. Do not operate the phone while driving. ETA is a road-route estimate and does not include live traffic.</footer>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<dialog id="confirmDialog"><h2 id="confirmTitle">Confirm arrival</h2><p id="confirmText" class="tiny"></p><div class="modal-actions"><button class="outline" id="cancelConfirm">Cancel</button><button class="primary" id="doConfirm">Confirm & save</button></div></dialog>
+<dialog id="resetDialog"><h2>Reset active schedule?</h2><p class="tiny">This resets stop progress and ETA calculations for the active case. Existing journey log entries will be retained.</p><div class="modal-actions"><button class="outline" id="cancelReset">Cancel</button><button class="danger" id="doReset">Reset</button></div></dialog>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-(()=>{
+const KEY='curvv_tracker_v1';
+const defaultParts={
+ 1:{name:'Hyderabad → Payyanur',destination:'Payyanur',stops:[
+  {name:'Hyderabad',arrival:'2:00 AM',departure:'2:00 AM',kind:'Start',lat:17.385,lon:78.486},
+  {name:'Kurnool',arrival:'5:30 AM',departure:'6:30 AM',kind:'Charge',lat:15.828,lon:78.037},
+  {name:'Anantapur',arrival:'9:00 AM',departure:'10:00 AM',kind:'Charge',lat:14.681,lon:77.600},
+  {name:'Devanahalli',arrival:'1:00 PM',departure:'2:00 PM',kind:'Charge',lat:13.247,lon:77.713},
+  {name:'Mysuru',arrival:'5:30 PM',departure:'11:00 AM (18 Dec)',kind:'Stay',lat:12.295,lon:76.639},
+  {name:'Payyanur',arrival:'3:49 PM (18 Dec)',departure:'',kind:'Destination',lat:12.104,lon:75.204}
+ ]},
+ 2:{name:'Payyanur → Karunagappally',destination:'Karunagappally',stops:[
+  {name:'Payyanur',arrival:'2:00 AM',departure:'2:00 AM',kind:'Start',lat:12.104,lon:75.204},
+  {name:'Vadanappally',arrival:'6:59 AM',departure:'7:59 AM',kind:'Charge',lat:10.474,lon:76.073},
+  {name:'Karunagappally',arrival:'1:42 PM',departure:'',kind:'Destination',lat:9.057,lon:76.535}
+ ]},
+ 3:{name:'Karunagappally → Hyderabad via Nasiyanur',destination:'Hyderabad',stops:[
+  {name:'Karunagappally',arrival:'2:00 AM',departure:'2:00 AM',kind:'Start',lat:9.057,lon:76.535},
+  {name:'Thrissur',arrival:'6:57 AM',departure:'7:57 AM',kind:'Charge',lat:10.527,lon:76.214},
+  {name:'Nasiyanur / Erode',arrival:'11:19 AM',departure:'12:19 PM',kind:'Via / Charge',lat:11.335,lon:77.674},
+  {name:'Bengaluru',arrival:'4:49 PM',departure:'5:49 PM',kind:'Charge',lat:12.972,lon:77.594},
+  {name:'Anantapur',arrival:'9:11 PM',departure:'10:11 PM',kind:'Charge',lat:14.681,lon:77.600},
+  {name:'Kurnool',arrival:'12:15 AM (27 Dec)',departure:'1:15 AM',kind:'Charge',lat:15.828,lon:78.037},
+  {name:'Hyderabad',arrival:'4:38 AM (27 Dec)',departure:'',kind:'Destination',lat:17.385,lon:78.486}
+ ]}
+};
+function fresh(){return {activeCase:1,activePart:1,cases:{1:{parts:structuredClone(defaultParts),logs:[],progress:{},actuals:{}},2:{parts:structuredClone(defaultParts),logs:[],progress:{},actuals:{}}}}}
+let state;try{state=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){state=fresh()}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+let gpsWatch=null,position=null,map=null,marker=null,routeLine=null,confirmAction=null;
 const $=id=>document.getElementById(id);
-const origin={name:'Hyderabad',lat:17.3850,lon:78.4867},dest={name:'Payyanur',lat:12.1030,lon:75.2010};
-const base=[
-{id:'kurnool',name:'Charge&Go Kurnool',lat:15.8281,lon:78.0373},
-{id:'anan',name:'VOLTRAN Anantapur',lat:14.6819,lon:77.6006},
-{id:'dev',name:'Jio-bp pulse Airport Hub Devanahalli',lat:13.1986,lon:77.7066},
-{id:'mys',name:'Zeon Grand Mercure Mysuru',lat:12.3230,lon:76.6394}
-];
-const ARRIVE_M=300,LEAVE_M=800;
-
-/* ---------- safe storage ---------- */
-function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
-function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-
-let stops=(()=>{const s=load('curvvStopsSimple',null);return Array.isArray(s)&&s.length&&s.every(x=>x&&x.id&&Number.isFinite(x.lat)&&Number.isFinite(x.lon))?s:JSON.parse(JSON.stringify(base))})();
-let cfg=Object.assign({chargeMin:60,factor:1.15},load('curvvCfg',{}));
-let trip=load('curvvTrip',{arrived:{},done:[]});
-if(!trip.arrived||!Array.isArray(trip.done))trip={arrived:{},done:[]};
-
-let pos=null,watch=null,userPin=null,routeLayer=null,pinMode=false,etaBusy=false,lastEta=0,follow=true,firstFix=true,wake=null;
-
-/* ---------- map ---------- */
-const map=L.map('map',{zoomControl:false}).setView([15.2,77.2],6);
-L.control.zoom({position:'bottomright'}).addTo(map);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-map.on('dragstart',()=>{follow=false;$('centerButton').textContent='◎ FOLLOW ME'});
-const pins=[];
-function icon(color){return L.divIcon({className:'',html:`<div style="width:15px;height:15px;border:3px solid white;border-radius:50%;background:${color};box-shadow:0 1px 5px #0008"></div>`,iconSize:[15,15],iconAnchor:[7,7]})}
-function allPoints(){return [origin,...stops,dest]}
-function drawPins(fit){
- pins.forEach(x=>map.removeLayer(x));pins.length=0;
- allPoints().forEach((p,i,a)=>{
-  const m=L.marker([p.lat,p.lon],{icon:icon(i===0||i===a.length-1?'#66dfc7':'#ffd078')}).addTo(map);
-  const d=document.createElement('div');d.textContent=p.name;m.bindPopup(d);pins.push(m)});
- if(fit&&!routeLayer)map.fitBounds(L.latLngBounds(allPoints().map(p=>[p.lat,p.lon])).pad(.12));
+function active(){return state.cases[state.activeCase]}
+function part(){return active().parts[state.activePart]}
+function currentIndex(){let p=part(),i=active().progress[state.activePart]?.index??0;return Math.min(i,p.stops.length-1)}
+function fmtNow(){return new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}
+function stamp(){return new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'medium'})}
+function log(type,stop,note=''){let entry={type,stop,note,time:stamp(),iso:new Date().toISOString(),lat:position?.coords.latitude??null,lon:position?.coords.longitude??null,accuracy:position?.coords.accuracy??null};active().logs.unshift(entry);save();renderLog()}
+function activeStop(){return part().stops[currentIndex()]}
+function render(){
+ $('casePart').textContent=`CASE ${state.activeCase} · PART ${state.activePart}`;
+ $('destName').textContent=part().destination+' · estimate';
+ let i=currentIndex(),s=part().stops[i],actual=active().actuals[`${state.activePart}_${i}`];
+ $('nextStop').textContent=s.name;
+ $('nextEta').textContent=actual?.arrival?`Reached ${actual.arrival}`:`Scheduled ${s.arrival||'not set'}`;
+ $('activeStopTitle').textContent=(i===part().stops.length-1?'Destination':'Next stop')+' · '+s.name;
+ $('scheduledLine').textContent=`Scheduled arrival: ${s.arrival||'not set'} · Planned departure: ${s.departure||'—'}`;
+ $('stopStatus').textContent=actual?.arrival?'ARRIVED':'UPCOMING';
+ $('stopStatus').className='status'+(actual?.arrival?' done':'');
+ $('journeyState').textContent=active().logs.length?'IN PROGRESS':'NOT STARTED';
+ $('destEta').textContent=estimateDestination();
+ $('progressList').innerHTML=part().stops.map((x,j)=>`<div class="stop row"><div><b>${esc(x.name)}</b><div class="tiny">${esc(x.arrival||'Time not set')} ${x.kind==='Charge'?'· 1h charge plan':''}</div></div><span class="status ${j<i?'done':''}">${j<i?'DONE':j===i?'CURRENT':'UPCOMING'}</span></div>`).join('');
+ $('stopsList').innerHTML=part().stops.map((x,j)=>`<div class="stop"><div class="row"><div><b>${esc(x.name)}</b><div class="tiny">${esc(x.kind)} · Arrive ${esc(x.arrival||'—')} · Depart ${esc(x.departure||'—')}</div></div><span class="status">${j===i?'NEXT':j<i?'DONE':'LATER'}</span></div></div>`).join('');
+ $('eventStop').innerHTML=part().stops.map((x,j)=>`<option value="${j}">${esc(x.name)}</option>`).join('');
+ $('editStops').innerHTML=part().stops.map((x,j)=>`<div class="stop"><div class="row"><b>${esc(x.name)}</b><button class="outline" style="padding:7px 10px" onclick="removeStop(${j})">Remove</button></div><div class="formgrid"><div><label>Stop name</label><input value="${attr(x.name)}" onchange="editStop(${j},'name',this.value)"></div><div><label>Type</label><input value="${attr(x.kind)}" onchange="editStop(${j},'kind',this.value)"></div><div><label>Scheduled arrival</label><input value="${attr(x.arrival)}" onchange="editStop(${j},'arrival',this.value)"></div><div><label>Scheduled departure</label><input value="${attr(x.departure)}" onchange="editStop(${j},'departure',this.value)"></div></div></div>`).join('');
+ $('caseDescription').textContent=`Case ${state.activeCase} · ${part().name}. ${active().logs.length} logged events across all parts.`;
+ $('partSelect').value=state.activePart;
+ $('case1').className=state.activeCase===1?'primary':'secondary';$('case2').className=state.activeCase===2?'primary':'secondary';
+ renderLog();updateMapStops();
 }
-async function drawRoute(fit){
- try{
-  const c=allPoints().map(p=>`${p.lon},${p.lat}`).join(';');
-  const j=await getJSON(`https://router.project-osrm.org/route/v1/driving/${c}?overview=full&geometries=geojson`);
-  if(j.code!=='Ok')throw Error('No route');
-  if(routeLayer)map.removeLayer(routeLayer);
-  routeLayer=L.geoJSON(j.routes[0].geometry,{style:{color:'#159b8c',weight:5,opacity:.9}}).addTo(map);
-  if(fit)map.fitBounds(routeLayer.getBounds().pad(.1));
- }catch(e){$('status').textContent='Map loaded; route line unavailable. Check internet.'}
+function estimateDestination(){
+ const logs=active().logs.filter(e=>e.type==='Departed').sort((a,b)=>a.iso.localeCompare(b.iso));
+ if(!logs.length)return 'Not started';
+ // Estimate from remaining planned drive durations is not possible from stop times alone.
+ return 'Schedule based';
 }
-async function getJSON(url){
- const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);
- try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw Error('Service unavailable');return await r.json()}
- finally{clearTimeout(t)}
-}
-
-/* ---------- settings editor ---------- */
-function fillEditor(keep){
- const s=$('stopChoice');s.innerHTML='';
- stops.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;s.appendChild(o)});
- if(keep&&stops.some(x=>x.id===keep))s.value=keep;
- loadSelected();
- $('chargeMin').value=cfg.chargeMin;$('factor').value=cfg.factor;
-}
-function loadSelected(){
- const s=stops.find(x=>x.id===$('stopChoice').value)||stops[0];if(!s)return;
- $('stationName').value=s.name;$('coordinates').value=`${s.lat.toFixed(6)}, ${s.lon.toFixed(6)}`;$('stationAddress').value='';
-}
-$('stopChoice').onchange=loadSelected;
-$('save').onclick=()=>{
- const s=stops.find(x=>x.id===$('stopChoice').value),raw=$('coordinates').value.split(',');
- const v=raw.map(x=>x.trim()===''?NaN:Number(x));
- if(!s||v.length!==2||!v.every(Number.isFinite)||Math.abs(v[0])>90||Math.abs(v[1])>180){$('status').textContent='Enter valid coordinates (latitude, longitude).';return}
- s.lat=v[0];s.lon=v[1];s.name=$('stationName').value.trim()||s.name;
- store('curvvStopsSimple',stops);fillEditor(s.id);drawPins(false);drawRoute(false);
- lastEta=0;if(pos)calc();
- $('status').textContent='Charging stop saved.';
-};
-$('saveCfg').onclick=()=>{
- const m=Number($('chargeMin').value),f=Number($('factor').value);
- if(!Number.isFinite(m)||m<0||m>300||!Number.isFinite(f)||f<0.8||f>2){$('status').textContent='Charging time must be 0–300 min and correction 0.80–2.00.';return}
- cfg={chargeMin:m,factor:f};store('curvvCfg',cfg);lastEta=0;if(pos)calc();
- $('status').textContent=`Saved: ${m} min per stop, speed correction ×${f}.`;
-};
-$('resetTrip').onclick=()=>{trip={arrived:{},done:[]};store('curvvTrip',trip);lastEta=0;if(pos)calc();$('status').textContent='Trip progress reset.'};
-$('search').onclick=async()=>{
- const q=$('stationAddress').value.trim();
- if(!q){$('status').textContent='Enter an address first.';return}
- $('status').textContent='Searching address…';
- try{
-  const a=await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=in&q=${encodeURIComponent(q)}`);
-  if(!a.length)throw Error('Address not found');
-  const lat=Number(a[0].lat),lon=Number(a[0].lon);
-  $('coordinates').value=`${lat.toFixed(6)}, ${lon.toFixed(6)}`;
-  follow=false;$('centerButton').textContent='◎ FOLLOW ME';map.setView([lat,lon],16);
-  $('status').textContent='Check the location, then save.';
- }catch(e){$('status').textContent=e.name==='AbortError'?'Search timed out. Try again.':e.message}
-};
-$('pin').onclick=()=>{pinMode=true;$('status').textContent='Tap the map at the exact charging location.';map.getContainer().style.cursor='crosshair'};
-map.on('click',e=>{if(!pinMode)return;pinMode=false;map.getContainer().style.cursor='';$('coordinates').value=`${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;$('status').textContent='Map pin selected. Save the stop.'});
-
-/* ---------- clock ---------- */
-function timeString(d){return new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}).format(d)}
-function tick(){
- const n=new Date();
- $('time').textContent=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}).format(n);
- $('date').textContent=new Intl.DateTimeFormat('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(n)+' · IST';
-}
-setInterval(tick,1000);tick();
-
-/* ---------- GPS ---------- */
-async function lockScreen(){try{if('wakeLock' in navigator&&!wake)wake=await navigator.wakeLock.request('screen');if(wake)wake.addEventListener('release',()=>{wake=null})}catch(e){wake=null}}
-function unlockScreen(){try{if(wake)wake.release()}catch(e){}wake=null}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&watch!==null)lockScreen()});
-
-function start(){
- if(!window.isSecureContext){$('status').textContent='GPS blocked: open this page from an HTTPS website. A local file may not be allowed to use GPS.';return}
- if(!navigator.geolocation){$('status').textContent='This browser does not support location access.';return}
- if(watch!==null)return;
- $('status').textContent='Requesting GPS permission…';
- firstFix=true;
- watch=navigator.geolocation.watchPosition(p=>{
-  pos={lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy};
-  const ll=[pos.lat,pos.lon];
-  if(!userPin)userPin=L.marker(ll,{icon:icon('#438cff')}).addTo(map).bindPopup('Your live location');else userPin.setLatLng(ll);
-  $('status').textContent=`GPS live · accuracy ±${Math.round(pos.accuracy)} m`;
-  if(firstFix){firstFix=false;if(follow)map.setView(ll,13)}else if(follow)map.panTo(ll);
-  calc();
- },e=>{
-  if(e.code===1){stop(true);$('status').textContent='Location permission denied. Allow location for this site in browser settings.'}
-  else $('status').textContent=({2:'GPS position unavailable. Turn on device location and try outdoors.',3:'GPS is taking longer than usual. Still trying…'})[e.code]||e.message;
- },{enableHighAccuracy:true,maximumAge:3000,timeout:25000});
- $('gpsButton').textContent='■ STOP GPS';
- lockScreen();
-}
-function stop(silent){
- if(watch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(watch);
- watch=null;unlockScreen();$('gpsButton').textContent='▶ START LIVE GPS';
- if(!silent)$('status').textContent='GPS paused.';
-}
-$('gpsButton').onclick=()=>watch===null?start():stop();
-$('centerButton').onclick=()=>{
- if(pos){follow=true;$('centerButton').textContent='◎ FOLLOWING';map.setView([pos.lat,pos.lon],14)}
- else map.fitBounds(routeLayer?routeLayer.getBounds():L.latLngBounds(allPoints().map(p=>[p.lat,p.lon])).pad(.1));
-};
-
-/* ---------- ETA ---------- */
-function dist(a,b){const R=6371000,t=x=>x*Math.PI/180,h=Math.sin(t(b.lat-a.lat)/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(t(b.lon-a.lon)/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-async function route(...pts){
- const c=pts.map(p=>`${p.lon},${p.lat}`).join(';');
- const j=await getJSON(`https://router.project-osrm.org/route/v1/driving/${c}?overview=false`);
- if(j.code!=='Ok')throw Error('No route');
- return j.routes[0];
-}
-function updateTrip(){
- let changed=false;
- stops.forEach((s,i)=>{
-  if(trip.done.includes(s.id))return;
-  const d=dist(pos,s);
-  if(d<ARRIVE_M&&!trip.arrived[s.id]){trip.arrived[s.id]=Date.now();changed=true}
-  else if(trip.arrived[s.id]&&d>LEAVE_M){
-   for(let j=0;j<=i;j++)if(!trip.done.includes(stops[j].id))trip.done.push(stops[j].id);
-   changed=true;
-  }
- });
- if(changed)store('curvvTrip',trip);
-}
-function fmtDur(ms){const m=Math.max(0,Math.round(ms/60000));return m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`}
-async function calc(){
- if(!pos||etaBusy||Date.now()-lastEta<25000)return;
- etaBusy=true;lastEta=Date.now();
- try{
-  updateTrip();
-  const remaining=stops.filter(s=>!trip.done.includes(s.id));
-  const next=remaining[0]||dest;
-  const now=Date.now(),F=cfg.factor*1000,CM=cfg.chargeMin*60000;
-  const charging=remaining[0]&&trip.arrived[remaining[0].id]&&dist(pos,remaining[0])<LEAVE_M;
-
-  // charging time still to be spent at every remaining stop
-  let extra=0;
-  remaining.forEach(s=>{const t=trip.arrived[s.id];extra+=t?Math.max(0,CM-(now-t)):CM});
-
-  const [a,full]=await Promise.all([route(pos,next),route(pos,...remaining,dest)]);
-
-  if(charging){
-   const leave=Math.max(now,trip.arrived[next.id]+CM);
-   $('nextLabel').textContent='CHARGING · READY AT';
-   $('nextEta').textContent=timeString(new Date(leave));
-   $('nextName').textContent=`${next.name} · ${leave>now?fmtDur(leave-now)+' left':'ready to leave'}`;
-  }else{
-   $('nextLabel').textContent=next===dest?'DESTINATION':'NEXT CHARGING STOP';
-   $('nextEta').textContent=timeString(new Date(now+a.duration*F));
-   $('nextName').textContent=`${next.name} · ${(a.distance/1000).toFixed(0)} km · ${fmtDur(a.duration*F)} away`;
-  }
-  const total=full.duration*F+extra;
-  $('destEta').textContent=timeString(new Date(now+total));
-  $('destDistance').textContent=`${(full.distance/1000).toFixed(0)} km · ${fmtDur(total)} left · incl. ${remaining.length} stop${remaining.length===1?'':'s'} × ${cfg.chargeMin} min`;
- }catch(e){
-  $('status').textContent='GPS is live, but ETA service is unavailable. Check internet.';
-  lastEta=Date.now()-15000; // retry in about 10 s
- }finally{etaBusy=false}
-}
-
-fillEditor();drawPins(true);drawRoute(true);
-})();
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function attr(v){return esc(v).replace(/`/g,'&#96;')}
+function renderLog(){let logs=active().logs;$('logCount').textContent=logs.length+' events';$('logList').innerHTML=logs.length?logs.map(e=>`<div class="event"><b>${esc(e.type)} · ${esc(e.stop||'')}</b><span class="tiny">${esc(e.time)}${e.note?' · '+esc(e.note):''}</span><div class="tiny">${e.lat!==null?`GPS ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)} · ±${Math.round(e.accuracy||0)}m`:'GPS unavailable / manual record'}</div></div>`).join(''):'<div class="empty">No events recorded yet.</div>'}
+function updateMapStops(){if(!map)return;let pts=part().stops.filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon)).map(s=>[s.lat,s.lon]);if(routeLine)routeLine.remove();if(pts.length>1)routeLine=L.polyline(pts,{color:'#238be6',weight:4,opacity:.8}).addTo(map);if(pts.length)map.fitBounds(pts,{padding:[20,20]})}
+function initMap(){if(!window.L)return;map=L.map('map').setView([15.2,77.1],6);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);updateMapStops()}
+function gpsStart(){if(!navigator.geolocation){alert('This browser does not support GPS location.');return}if(!window.isSecureContext){alert('GPS needs HTTPS or localhost. Upload this file to an HTTPS host (for example GitHub Pages) or open it on localhost.');return}
+ $('gpsBadge').textContent='GPS STARTING…';navigator.geolocation.getCurrentPosition(p=>{position=p;showPosition(p);gpsWatch=navigator.geolocation.watchPosition(showPosition,e=>gpsError(e),{enableHighAccuracy:true,maximumAge:5000,timeout:15000});$('gpsStart').disabled=true;$('gpsStop').disabled=false},gpsError,{enableHighAccuracy:true,timeout:15000})}
+function showPosition(p){position=p;$('gpsBadge').textContent='GPS ACTIVE';$('gpsBadge').className='pill ok';$('coords').textContent=`±${Math.round(p.coords.accuracy)}m accuracy`;let ll=[p.coords.latitude,p.coords.longitude];if(map){if(!marker)marker=L.marker(ll).addTo(map).bindPopup('Your current location');else marker.setLatLng(ll);map.panTo(ll)}}
+function gpsError(e){$('gpsBadge').textContent='GPS ERROR';$('gpsBadge').className='pill';alert('GPS error: '+e.message)}
+function gpsStop(){if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null;$('gpsStart').disabled=false;$('gpsStop').disabled=true;$('gpsBadge').textContent='GPS PAUSED';$('gpsBadge').className='pill'}
+function askConfirm(action){confirmAction=action;let s=activeStop();$('confirmTitle').textContent=action==='arrival'?'Confirm arrival at '+s.name:'Confirm departure from '+s.name;$('confirmText').textContent=`Stop: ${s.name}\nTime to save: ${stamp()}\n${position?`GPS: ${position.coords.latitude.toFixed(5)}, ${position.coords.longitude.toFixed(5)} (±${Math.round(position.coords.accuracy)}m)`:'GPS unavailable. You can still save a time-only record.'}`;$('confirmDialog').showModal()}
+function doConfirm(){let i=currentIndex(),s=activeStop(),key=`${state.activePart}_${i}`,a=active().actuals[key]||{};if(confirmAction==='arrival'){a.arrival=stamp();log('Reached stop',s.name); }else{a.departure=stamp();log('Departed',s.name);if(i<part().stops.length-1)active().progress[state.activePart]={index:i+1};}active().actuals[key]=a;save();$('confirmDialog').close();render()}
+function editStop(i,k,v){part().stops[i][k]=v;save();render()}
+function removeStop(i){if(!confirm('Remove this stop from the active case and part?'))return;part().stops.splice(i,1);active().progress[state.activePart]={index:Math.min(currentIndex(),part().stops.length-1)};save();render()}
+function addStop(){part().stops.splice(-1,0,{name:'New charging stop',arrival:'',departure:'',kind:'Charge',lat:null,lon:null});save();render()}
+function exportCSV(){let rows=[['Event','Stop','Time','Note','Latitude','Longitude','Accuracy']];active().logs.slice().reverse().forEach(e=>rows.push([e.type,e.stop,e.time,e.note,e.lat,e.lon,e.accuracy]));let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`curvv-case${state.activeCase}-journey-log.csv`;a.click();URL.revokeObjectURL(a.href)}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='drive'&&map)setTimeout(()=>map.invalidateSize(),100)}));
+$('gpsStart').onclick=gpsStart;$('gpsStop').onclick=gpsStop;$('arriveBtn').onclick=()=>askConfirm('arrival');$('departBtn').onclick=()=>askConfirm('departure');$('resetBtn').onclick=()=>$('resetDialog').showModal();
+$('cancelConfirm').onclick=()=>$('confirmDialog').close();$('doConfirm').onclick=doConfirm;$('cancelReset').onclick=()=>$('resetDialog').close();$('doReset').onclick=()=>{active().progress[state.activePart]={index:0};active().actuals={};save();$('resetDialog').close();render()};
+$('saveEvent').onclick=()=>{let j=Number($('eventStop').value),s=part().stops[j];let type=$('eventType').value;log(type,s.name,$('eventNote').value);$('eventNote').value='';alert('Event saved to this device.')};
+$('addStop').onclick=addStop;$('exportLog').onclick=exportCSV;$('clearLog').onclick=()=>{if(confirm('Delete all journey log entries for this case?')){active().logs=[];save();renderLog()}};
+$('case1').onclick=()=>switchCase(1);$('case2').onclick=()=>switchCase(2);function switchCase(n){state.activeCase=n;save();render()}
+$('partSelect').onchange=e=>{state.activePart=Number(e.target.value);save();render()};
+$('resetCase').onclick=()=>{if(confirm('Reset all schedules, progress and logs for this case to the starter template?')){state.cases[state.activeCase]=fresh().cases[state.activeCase];save();render()}};
+setInterval(()=>{$('clock').textContent=fmtNow();$('dateLine').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'})+' · INDIA STANDARD TIME'},1000);
+initMap();render();$('clock').textContent=fmtNow();
 </script>
-</body>
-</html>
+</body></html>
